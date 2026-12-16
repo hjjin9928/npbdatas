@@ -686,6 +686,7 @@
     let pitchers = [];
     let teams = [];
     let leagueAvg = {};
+    let heatmapsLoaded = false;
 
     // --- Chart.js Plugin: Show % inside bar segments ---
     const barPercentLabelPlugin = {
@@ -2326,7 +2327,35 @@
     document.getElementById('hmZoomModal').addEventListener('click', () => {
       document.getElementById('hmZoomModal').classList.add('hidden');
     });
-    // Initial render via external JSON fetch
+    // Initial render: fast core load first, heatmaps lazy-loaded in background
+    async function loadHeatmapsInBackground() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch('./npb_hm_1.json').then(r => r.ok ? r.json() : null),
+          fetch('./npb_hm_2.json').then(r => r.ok ? r.json() : null),
+        ]);
+        [r1, r2].forEach(chunk => {
+          if (!chunk) return;
+          if (chunk.batters) {
+            for (const [k, v] of Object.entries(chunk.batters)) {
+              const i = Number(k);
+              if (batters[i]) batters[i].hm26_grid = v;
+            }
+          }
+          if (chunk.pitchers) {
+            for (const [k, v] of Object.entries(chunk.pitchers)) {
+              const i = Number(k);
+              if (pitchers[i]) pitchers[i].hm26_grid = v;
+            }
+          }
+        });
+        heatmapsLoaded = true;
+        if (state.activeTab === 'saber') renderSaberTab();
+      } catch (e) {
+        console.warn('Background heatmap load skipped:', e);
+      }
+    }
+
     async function initDashboard() {
       const kpi = document.getElementById('teamKpiRow');
       if (kpi) {
@@ -2338,10 +2367,11 @@
         const data = await res.json();
         hydrateData(data);
         renderTeamsTab();
+        loadHeatmapsInBackground();
       } catch (err) {
         console.error('Failed to load npb_data_ko.json:', err);
         if (kpi) {
-          kpi.innerHTML = '<div class="col-span-full bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-sm font-semibold">데이터 파일(<code>npb_data_ko.json</code>)을 불러오지 못했습니다. 웹 호스팅(Netlify, Cloudflare Pages 등)에 <code>index.html</code>과 <code>npb_data_ko.json</code>을 같은 폴더에 함께 올려서 접속해 주세요.</div>';
+          kpi.innerHTML = '<div class="col-span-full bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-sm font-semibold">데이터 파일(<code>npb_data_ko.json</code>)을 불러오지 못했습니다. 웹 호스팅에 모든 파일을 같은 폴더로 올려서 접속해 주세요.</div>';
         }
       }
     }
