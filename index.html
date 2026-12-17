@@ -693,7 +693,7 @@
     (async function bootNpbDashboard() {
       let NPB_DATA = { batters: [], pitchers: [] };
       try {
-        const res = await fetch('./npb_data_ko.json');
+        const res = await fetch('./npb_data_ko.json?v=20261217p');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         NPB_DATA = await res.json();
       } catch (err) {
