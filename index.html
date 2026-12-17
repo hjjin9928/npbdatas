@@ -1910,8 +1910,6 @@
       '무사사구': '[f3] 무볼넷 완투 경기 수입니다.',
       '무실점': '[f3] 실점 없이 마친 등판 경기 수입니다.',
       // f3 추가 지표 — 투수 실점/기대실점
-      'FIP(f3)': '[f3] f3 기준으로 산출한 수비 무관 평균자책점(FIP)입니다. ((13×피홈런 + 3×(볼넷+사구-고의사구) - 2×탈삼진) ÷ 이닝 + 리그 보정 상수)',
-      'RSAA(f3)': '[f3] f3 기준으로 산출한 리그 평균 대비 실점 억제 기여(Runs Saved Above Average)입니다.',
       'RSWIN': '[f3] RSAA를 승리 단위로 환산한 팀 승리 기여도입니다.',
       'PR': '[f3] Pitching Runs. 리그 평균 투수 대비 자책점 기준으로 얼마나 실점을 줄였는지 나타내는 누적 기여 지표입니다.',
       '실점': '[f3] 투수가 허용한 총 실점(자책 + 비자책)입니다.',
@@ -2557,8 +2555,6 @@
             { label: 'xFIP-', val: s26?.xfip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
             { label: 'tRA-', val: s26?.tra_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
             { label: 'SIERA-', val: s26?.siera_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
-            { label: 'FIP(f3)', val: fmtN(f3.fip, 2), avg: fmtN(lgP.fip_f3, 2), key: 'FIP(f3)', src: 'f3' },
-            { label: 'RSAA(f3)', val: fmtN(f3.rsaa, 2), avg: '-', key: 'RSAA(f3)', src: 'f3' },
             { label: 'RSWIN', val: fmtN(f3.rswin, 2), avg: '-', key: 'RSWIN', src: 'f3' },
             { label: 'PR', val: fmtN(f3.pr, 2), avg: '-', key: 'PR', src: 'f3' },
             { label: '실점', val: fmtInt(f3.r), avg: '-', key: '실점', src: 'f3' },
