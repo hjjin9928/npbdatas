@@ -561,7 +561,7 @@
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 id="sbUnifiedSectionTitle" class="text-sm sm:text-base font-bold text-slate-900">1. 통합 스탯 (2026 NPB BASEMENT · f3)</h3>
+              <h3 id="sbUnifiedSectionTitle" class="text-sm sm:text-base font-bold text-slate-900">1. 통합 스탯</h3>
               <span class="text-[11px] text-slate-500">수치·지표명 클릭 시 상세 설명 및 리그 평균 표시</span>
             </div>
             <div id="sbBatterCatTabs" class="hidden flex flex-wrap gap-1.5"></div>
@@ -599,7 +599,7 @@
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 id="sbHeatmapTitle" class="text-sm sm:text-base font-bold text-slate-900">2. 히트맵 (Profiler - Detail)</h3>
+              <h3 id="sbHeatmapTitle" class="text-sm sm:text-base font-bold text-slate-900">2. 구종군별 배팅 히트맵</h3>
               <span class="text-[11px] text-slate-400">클릭 시 확대</span>
             </div>
             <p id="sbHeatmapEmpty" class="text-xs text-slate-500 py-1">선수를 선택하면 구종별·구종군별 히트맵이 표시됩니다.</p>
@@ -690,12 +690,15 @@
     <img id="hmZoomImg" src="" alt="Profiler Detail 확대" class="max-w-full max-h-[90vh] rounded-xl bg-white shadow-2xl" />
   </div>
   <script>
-    let NPB_DATA = { batters: [], pitchers: [] };
-    let batters = [];
-    let pitchers = [];
-    let teams = [];
-    let leagueAvg = {};
-    let heatmapsLoaded = false;
+    (async function bootNpbDashboard() {
+      let NPB_DATA = { batters: [], pitchers: [] };
+      try {
+        const res = await fetch('./npb_data_ko.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        NPB_DATA = await res.json();
+      } catch (err) {
+        console.error('데이터 로드 실패:', err);
+      }
 
     // --- Chart.js Plugin: Show % inside bar segments ---
     const barPercentLabelPlugin = {
@@ -773,9 +776,7 @@
     }
 
     // --- Precompute Batters & Teams ---
-    function hydrateData(data) {
-      NPB_DATA = data || { batters: [], pitchers: [] };
-      batters = (NPB_DATA.batters || []).map((b, idx) => {
+    const batters = (NPB_DATA.batters || []).map((b, idx) => {
       const l = b.l || 0, c = b.c || 0, r = b.r || 0;
       const dirTotal = l + c + r;
       let pull = 0, oppo = 0, isSwitch = b.bats === '両';
@@ -803,7 +804,7 @@
       };
     });
 
-      pitchers = (NPB_DATA.pitchers || []).map((p, idx) => {
+    const pitchers = (NPB_DATA.pitchers || []).map((p, idx) => {
       const validTypes = (p.pitch_types || []).filter(pt => pt.type && pt.type !== '-1' && (pt.ab > 0 || parseStatNum(pt.called) > 0 || parseStatNum(pt.whiff) > 0));
       const totalAb = validTypes.reduce((s, pt) => s + (pt.ab || 0), 0);
       const totalH = validTypes.reduce((s, pt) => s + (pt.h || 0), 0);
@@ -868,7 +869,7 @@
       }
     });
 
-      teams = Array.from(teamMap.values()).map(t => {
+    const teams = Array.from(teamMap.values()).map(t => {
       const dirTot = t.l + t.c + t.r;
       const avg = t.ab > 0 ? t.h / t.ab : 0;
       const ops = t.opsPa > 0 ? t.opsSum / t.opsPa : 0;
@@ -898,7 +899,7 @@
       return acc;
     }, { pull: 0, center: 0, oppo: 0, pullDen: 0, l: 0, c: 0, r: 0, det: { l_h: 0, l_hr: 0, l_out: 0, c_h: 0, c_hr: 0, c_out: 0, r_h: 0, r_hr: 0, r_out: 0 } });
 
-      leagueAvg = {
+    const leagueAvg = {
       pullPct: pct(leagueAgg.pull, leagueAgg.pullDen),
       centerPct: pct(leagueAgg.center, leagueAgg.pullDen),
       oppoPct: pct(leagueAgg.oppo, leagueAgg.pullDen),
@@ -913,8 +914,6 @@
       outR: pct(leagueAgg.det.r_out, leagueAgg.det.l_out + leagueAgg.det.c_out + leagueAgg.det.r_out),
     };
 
-    }
-
     // --- State ---
     const state = {
       activeTab: 'teams',
@@ -926,6 +925,7 @@
       selectedSaberPitcherIdx: null,
       selectedSaberBatterIdx: null,
       saberBatterCat: 'summary',
+      saberPitcherCat: 'summary',
       teamSort: 'pull',
       teamTableSort: { col: 'pullPct', dir: -1 },
       selectedTeam: teams[0]?.ko_team || '한신',
@@ -1876,6 +1876,66 @@
       '도루성공률': '[f3] 도루 시도 대비 성공 비율(SB ÷ (SB + CS) × 100%)입니다.',
       '내야안타': '[f3] 내야안타(IFH) 개수입니다.',
       '내야안타율': '[f3] 전체 안타 중 내야안타가 차지하는 비율(IFH ÷ H × 100%)입니다.',
+      // f3 추가 지표 — 투수 기본/승패/보직
+      '방어율': '[f3] 평균자책점(ERA). (자책점 × 9) ÷ 투구이닝으로 9이닝당 평균 자책점을 나타냅니다.',
+      '선발': '[f3] 선발 등판(GS) 경기 수입니다.',
+      '구원': '[f3] 구원 등판(GR) 경기 수입니다.',
+      '연투(경기)': '[f3] 연속 경기 등판 횟수입니다.',
+      '연투(일)': '[f3] 연속 일자 등판 횟수입니다.',
+      '승': '[f3] 승리 투수(W) 기록 수입니다.',
+      '패': '[f3] 패전 투수(L) 기록 수입니다.',
+      '승률': '[f3] 승률(W ÷ (W + L))입니다.',
+      '홀드': '[f3] 홀드(HLD) 기록 수입니다.',
+      '세이브': '[f3] 세이브(S) 기록 수입니다.',
+      'HP': '[f3] 홀드 포인트(HP = 구원승 + 홀드)입니다.',
+      'SP': '[f3] 세이브 포인트(SP = 구원승 + 세이브)입니다.',
+      '구원승': '[f3] 구원 등판하여 기록한 승리 수입니다.',
+      '구원패': '[f3] 구원 등판하여 기록한 패전 수입니다.',
+      '완투': '[f3] 완투(CG) 횟수입니다.',
+      '완봉': '[f3] 완봉승(SHO) 횟수입니다.',
+      '무사사구': '[f3] 무볼넷 완투 경기 수입니다.',
+      '무실점': '[f3] 실점 없이 마친 등판 경기 수입니다.',
+      // f3 추가 지표 — 투수 실점/기대실점
+      'FIP(f3)': '[f3] f3 기준으로 산출한 수비 무관 평균자책점(FIP)입니다. ((13×피홈런 + 3×(볼넷+사구-고의사구) - 2×탈삼진) ÷ 이닝 + 리그 보정 상수)',
+      'RSAA(f3)': '[f3] f3 기준으로 산출한 리그 평균 대비 실점 억제 기여(Runs Saved Above Average)입니다.',
+      'RSWIN': '[f3] RSAA를 승리 단위로 환산한 팀 승리 기여도입니다.',
+      'PR': '[f3] Pitching Runs. 리그 평균 투수 대비 자책점 기준으로 얼마나 실점을 줄였는지 나타내는 누적 기여 지표입니다.',
+      '실점': '[f3] 투수가 허용한 총 실점(자책 + 비자책)입니다.',
+      '자책': '[f3] 투수의 자책점(ER)입니다.',
+      'LOB%': '[f3] 잔루율(Left On Base %). 출루시킨 주자 중 득점을 허용하지 않고 막아낸 비율입니다.',
+      // f3 추가 지표 — 투수 탈삼진/볼넷/피안타
+      '이닝': '[f3] 투구이닝(IP)입니다. 소수점 .1은 1/3이닝, .2는 2/3이닝을 의미합니다.',
+      '피타자': '[f3] 상대한 총 타자 수(TBF)입니다.',
+      '총 투구수': '[f3] 2026 시즌 총 투구 수입니다.',
+      'P/IP': '[f3] 1이닝당 평균 투구 수입니다 (낮을수록 효율적).',
+      'K/9': '[f3] 9이닝당 평균 탈삼진((탈삼진 × 9) ÷ 투구이닝)입니다.',
+      'BB/9': '[f3] 9이닝당 평균 볼넷((볼넷 × 9) ÷ 투구이닝)입니다.',
+      'HR/9': '[f3] 9이닝당 평균 피홈런((피홈런 × 9) ÷ 투구이닝)입니다.',
+      '피안타': '[f3] 허용한 총 안타 수입니다.',
+      '피홈런': '[f3] 허용한 총 홈런 수입니다.',
+      '탈삼진': '[f3] 잡아낸 총 삼진 수입니다.',
+      '폭투': '[f3] 폭투(WP) 횟수입니다.',
+      '보크': '[f3] 보크(BK) 횟수입니다.',
+      'WHIP': '[f3] 이닝당 출루 허용률((피안타 + 볼넷) ÷ 투구이닝)입니다. 낮을수록 우수합니다.',
+      '피타율': '[f3] 상대 타자의 타율(피안타 ÷ 피타수)입니다.',
+      '피출루율': '[f3] 상대 타자의 출루율입니다.',
+      '피장타율': '[f3] 상대 타자의 장타율입니다.',
+      '피BABIP': '[f3] 홈런을 제외한 인플레이 피타구의 안타 비율입니다.',
+      // f3 추가 지표 — 투수 선발/구원/타구
+      'QS率': '[f3] 퀄리티 스타트율(선발 등판 중 6이닝 이상 3자책 이하 비율)입니다.',
+      'HQS率': '[f3] 하이 퀄리티 스타트율(선발 등판 중 7이닝 이상 2자책 이하 비율)입니다.',
+      'SQS率': '[f3] 슈퍼 퀄리티 스타트율(f3 기준)입니다.',
+      '원호율': '[f3] 선발 등판 시 9이닝당 받은 평균 득점 지원(Run Support)입니다.',
+      '원호이닝': '[f3] 득점 지원 산출 기준이 된 누적 투구이닝입니다.',
+      '원호점': '[f3] 등판 중 타선으로부터 지원받은 누적 득점입니다.',
+      'IPR': '[f3] 1실점당 평균 투구이닝(IP ÷ 실점)입니다. 높을수록 실점이 적습니다.',
+      'NHB': '[f3] 노히트/무안타 등판(또는 f3 기준 피안타·볼넷 억제 등판) 횟수입니다.',
+      'NHB%': '[f3] 등판 경기 중 NHB 비율(%)입니다.',
+      '실점시이닝': '[f3] 실점을 허용한 경기에서의 누적 투구이닝입니다.',
+      '구원이닝': '[f3] 구원 등판 시 던진 누적 투구이닝입니다.',
+      '구원실점': '[f3] 구원 등판 시 허용한 누적 실점입니다.',
+      'KD': '[f3] f3 기준 투수 종합 효율/피타구 억제 지수입니다.',
+      'GO/AO': '[f3] 땅볼 아웃 대비 뜬공 아웃 비율(땅볼 아웃 ÷ 뜬공 아웃)입니다.',
       // 투수 구종별 Pitch Value
       'Grade': 'NPB BASEMENT의 구종 종합 등급입니다 (높을수록 위력적).',
       'xPV / xPV/100': '기대 구종 가치(Pitch Value) 및 100구당 기대 구종 가치입니다 (+일수록 우수).',
@@ -2026,6 +2086,83 @@
         oppo_p: dirTot > 0 ? (dirOppo / dirTot) * 100 : null,
       };
       return _batterLgAvgCache;
+    }
+
+    const PITCHER_SABER_CATS = [
+      { id: 'summary', label: '핵심 요약' },
+      { id: 'basic', label: '기본 · 승패 · 보직' },
+      { id: 'runs', label: '실점 · 기대실점' },
+      { id: 'control', label: '탈삼진 · 볼넷 · 피안타' },
+      { id: 'role_bb', label: '선발 · 구원 · 타구' }
+    ];
+
+    let _pitcherLgAvgCache = null;
+    function getPitcherLgAvg() {
+      if (_pitcherLgAvgCache) return _pitcherLgAvgCache;
+      const sum = (fn) => {
+        let s = 0;
+        for (const p of pitchers) { const v = fn(p); if (v != null && Number.isFinite(v)) s += v; }
+        return s;
+      };
+      const wMean = (vFn, wFn) => {
+        let num = 0, den = 0;
+        for (const p of pitchers) {
+          const v = vFn(p), w = wFn(p);
+          if (v != null && Number.isFinite(v) && w != null && Number.isFinite(w) && w > 0) {
+            num += v * w; den += w;
+          }
+        }
+        return den > 0 ? num / den : null;
+      };
+      const totIP = sum(p => p.f3?.ip_num);
+      const totER = sum(p => p.f3?.er);
+      const totHA = sum(p => p.f3?.ha);
+      const totBB = sum(p => p.f3?.bb);
+      const totSO = sum(p => p.f3?.so);
+      const totHRA = sum(p => p.f3?.hra);
+      const totPitches = sum(p => p.f3?.pitches);
+      const totR = sum(p => p.f3?.r);
+      const totRsIP = sum(p => p.f3?.rs_ip);
+      const totRsR = sum(p => p.f3?.rs_r);
+      const totG = sum(p => p.f3?.g);
+      const totNHB = sum(p => p.f3?.nhb);
+      _pitcherLgAvgCache = {
+        era: totIP > 0 ? (totER * 9) / totIP : null,
+        whip: totIP > 0 ? (totHA + totBB) / totIP : null,
+        p_ip: totIP > 0 ? totPitches / totIP : null,
+        k9: totIP > 0 ? (totSO * 9) / totIP : null,
+        bb9: totIP > 0 ? (totBB * 9) / totIP : null,
+        hr9: totIP > 0 ? (totHRA * 9) / totIP : null,
+        k_bb: totBB > 0 ? totSO / totBB : null,
+        ipr: totR > 0 ? totIP / totR : null,
+        rs: totRsIP > 0 ? (totRsR * 9) / totRsIP : null,
+        nhb_pct: totG > 0 ? (totNHB / totG) * 100 : null,
+        fip_f3: wMean(p => p.f3?.fip, p => p.f3?.ip_num),
+        lob_pct: wMean(p => p.f3?.lob_pct, p => p.f3?.ip_num),
+        baa: wMean(p => p.f3?.baa, p => p.f3?.tbf),
+        bobp: wMean(p => p.f3?.bobp, p => p.f3?.tbf),
+        bslg: wMean(p => p.f3?.bslg, p => p.f3?.tbf),
+        bbabip: wMean(p => p.f3?.bbabip, p => p.f3?.tbf),
+        qs_pct: wMean(p => p.f3?.qs_pct, p => p.f3?.gs),
+        hqs_pct: wMean(p => p.f3?.hqs_pct, p => p.f3?.gs),
+        sqs_pct: wMean(p => p.f3?.sqs_pct, p => p.f3?.gs),
+        go_ao: wMean(p => p.f3?.go_ao, p => p.f3?.ip_num),
+        fip: wMean(p => p.saber26?.fip, p => p.saber26?.ip),
+        xfip: wMean(p => p.saber26?.xfip, p => p.saber26?.ip),
+        tra: wMean(p => p.saber26?.tra, p => p.saber26?.ip),
+        kwera: wMean(p => p.saber26?.kwera, p => p.saber26?.ip),
+        siera: wMean(p => p.saber26?.siera, p => p.saber26?.ip),
+        k_bb_pct: wMean(p => p.saber26?.k_bb_pct, p => p.saber26?.ip),
+        k_pct: wMean(p => p.saber26?.k_pct, p => p.saber26?.ip),
+        bb_pct: wMean(p => p.saber26?.bb_pct, p => p.saber26?.ip),
+        der: wMean(p => p.saber26?.der, p => p.saber26?.ip),
+        hr_fb_pct: wMean(p => p.saber26?.hr_fb_pct, p => p.saber26?.ip),
+        gb_pct: wMean(p => p.saber26?.gb_pct, p => p.saber26?.ip),
+        ld_pct: wMean(p => p.saber26?.ld_pct, p => p.saber26?.ip),
+        fb_pct: wMean(p => p.saber26?.fb_pct, p => p.saber26?.ip),
+        pu_pct: wMean(p => p.saber26?.pu_pct, p => p.saber26?.ip)
+      };
+      return _pitcherLgAvgCache;
     }
 
     function initSaberFilters() {
@@ -2196,9 +2333,7 @@
       const f3Link = document.getElementById('sbF3Link');
 
       const unifiedTitle = document.getElementById('sbUnifiedSectionTitle');
-      unifiedTitle.textContent = isP
-        ? '1. 통합 스탯 (베이직 + 구종별 Pitch Value · 2026)'
-        : '1. 통합 스탯 (2026 세이버 + f3 분류별 지표)';
+      unifiedTitle.textContent = '1. 통합 스탯';
 
       const catTabsEl = document.getElementById('sbBatterCatTabs');
       const pitchDetailWrap = document.getElementById('sbPitchDetailWrap');
@@ -2238,7 +2373,7 @@
         document.getElementById('sbDetailTableBody').innerHTML = '';
         document.getElementById('sbDetailTableWrap').classList.add('hidden');
         document.getElementById('sbDetailEmpty').classList.add('hidden');
-        hmTitle.textContent = '2. 히트맵 (Profiler - Detail)';
+        hmTitle.textContent = isP ? '2. 구종별 피칭 히트맵' : '2. 구종군별 배팅 히트맵';
         hmEmpty.textContent = '선수를 선택하면 구종별·구종군별 히트맵이 표시됩니다.';
         hmEmpty.classList.remove('hidden');
         hmWrap.classList.add('hidden');
@@ -2254,7 +2389,7 @@
       document.getElementById('sbTeamBadge').textContent = `${item.ko_team} (${item.leg})`;
       document.getElementById('sbRoleBadge').textContent = isP ? (item.role || '계투') : (item.pos || '-');
       document.getElementById('sbHandBadge').textContent = isP ? item.throwsKo : (item.batsKo || '-');
-      if (!isP && item.nf3_url) {
+      if (item.nf3_url) {
         f3Link.href = item.nf3_url;
         f3Link.classList.remove('hidden');
       } else {
@@ -2331,52 +2466,136 @@
       };
 
       if (isP) {
-        catTabsEl.classList.add('hidden');
-        catTabsEl.innerHTML = '';
-        if (s26) {
-          ipPaEl.textContent = s26.ip != null ? `2026 투구이닝 ${s26.ip.toFixed(1)} IP · TBF ${s26.tbf ?? '-'}` : '2026시즌';
-          const calcLgAvg = (arr, field, wField) => {
-            let num = 0, den = 0;
-            for (const x of arr) {
-              const s = x.saber26;
-              if (!s || s[field] == null || !Number.isFinite(s[field])) continue;
-              const w = wField ? (s[wField] || 0) : 1;
-              if (w <= 0) continue;
-              num += s[field] * w;
-              den += w;
-            }
-            return den > 0 ? num / den : null;
-          };
-          const metrics = [
-            { label: 'WAR', val: fmtN(s26.war, 1), avg: fmtN(calcLgAvg(pitchers, 'war', null), 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
-            { label: 'RSAA', val: fmtN(s26.rsaa, 1), avg: fmtN(calcLgAvg(pitchers, 'rsaa', null), 1), avgPrefix: '1인 평균', key: 'RSAA', src: 'saber' },
-            { label: 'FIP', val: fmtN(s26.fip, 2), avg: fmtN(calcLgAvg(pitchers, 'fip', 'ip'), 2), key: 'FIP', src: 'saber' },
-            { label: 'xFIP', val: fmtN(s26.xfip, 2), avg: fmtN(calcLgAvg(pitchers, 'xfip', 'ip'), 2), key: 'xFIP', src: 'saber' },
-            { label: 'tRA', val: fmtN(s26.tra, 2), avg: fmtN(calcLgAvg(pitchers, 'tra', 'ip'), 2), key: 'tRA', src: 'saber' },
-            { label: 'kwERA', val: fmtN(s26.kwera, 2), avg: fmtN(calcLgAvg(pitchers, 'kwera', 'ip'), 2), key: 'kwERA', src: 'saber' },
-            { label: 'SIERA', val: fmtN(s26.siera, 2), avg: fmtN(calcLgAvg(pitchers, 'siera', 'ip'), 2), key: 'SIERA', src: 'saber' },
-            { label: 'K-BB%', val: fmtN(s26.k_bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_bb_pct', 'ip'), 1, '%'), key: 'K-BB%', src: 'saber' },
-            { label: 'K%', val: fmtN(s26.k_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_pct', 'ip'), 1, '%'), key: 'K%', src: 'saber' },
-            { label: 'BB%', val: fmtN(s26.bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'bb_pct', 'ip'), 1, '%'), key: 'BB%', src: 'saber' },
-            { label: 'FIP-', val: s26.fip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
-            { label: 'xFIP-', val: s26.xfip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
-            { label: 'tRA-', val: s26.tra_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
-            { label: 'SIERA-', val: s26.siera_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
-            { label: 'DER', val: fmtAvg3(s26.der), avg: fmtAvg3(calcLgAvg(pitchers, 'der', 'ip')), key: 'DER', src: 'saber' },
-            { label: 'HR/FB%', val: fmtN(s26.hr_fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'hr_fb_pct', 'ip'), 1, '%'), key: 'HR/FB%', src: 'saber' },
-            { label: 'GB%', val: fmtN(s26.gb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'gb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
-            { label: 'LD%', val: fmtN(s26.ld_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'ld_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
-            { label: 'FB%', val: fmtN(s26.fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'fb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
-            { label: 'PU%', val: fmtN(s26.pu_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'pu_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' }
-          ];
-          renderCards(metrics);
-        } else {
-          ipPaEl.textContent = '-';
-          basicGrid.innerHTML = '';
-          basicGrid.classList.add('hidden');
-          basicEmpty.textContent = '2026 세이버 Basic Stats 데이터가 없는 투수입니다.';
-          basicEmpty.classList.remove('hidden');
-        }
+        const ipText = f3.ip_str ?? (s26?.ip != null ? s26.ip.toFixed(1) : null);
+        const tbfText = f3.tbf ?? s26?.tbf ?? null;
+        ipPaEl.textContent = ipText != null
+          ? `2026 ${f3.g != null ? f3.g + '경기 · ' : ''}${ipText} IP${tbfText != null ? ' · TBF ' + tbfText : ''}`
+          : '2026시즌';
+
+        const activeCat = state.saberPitcherCat || 'summary';
+        catTabsEl.innerHTML = PITCHER_SABER_CATS.map(c => `
+          <button type="button" data-pcat="${c.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${activeCat === c.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${c.label}</button>
+        `).join('');
+        catTabsEl.classList.remove('hidden');
+        catTabsEl.querySelectorAll('button[data-pcat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.saberPitcherCat = btn.dataset.pcat;
+            renderSaberDetail();
+          });
+        });
+
+        const lgP = getPitcherLgAvg();
+        const pCatMetricsMap = {
+          summary: [
+            { label: '경기', val: fmtInt(f3.g), avg: '-', key: '경기', src: 'f3' },
+            { label: '선발', val: fmtInt(f3.gs), avg: '-', key: '선발', src: 'f3' },
+            { label: '승', val: fmtInt(f3.w), avg: '-', key: '승', src: 'f3' },
+            { label: '패', val: fmtInt(f3.l), avg: '-', key: '패', src: 'f3' },
+            { label: '홀드', val: fmtInt(f3.hld), avg: '-', key: '홀드', src: 'f3' },
+            { label: '세이브', val: fmtInt(f3.sv), avg: '-', key: '세이브', src: 'f3' },
+            { label: '이닝', val: f3.ip_str ?? '-', avg: '-', key: '이닝', src: 'f3' },
+            { label: '방어율', val: fmtN(f3.era, 2), avg: fmtN(lgP.era, 2), accent: true, key: '방어율', src: 'f3' },
+            { label: 'WHIP', val: fmtN(f3.whip, 2), avg: fmtN(lgP.whip, 2), key: 'WHIP', src: 'f3' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: '-', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'FIP', val: fmtN(s26?.fip, 2), avg: fmtN(lgP.fip, 2), key: 'FIP', src: 'saber' },
+            { label: 'xFIP', val: fmtN(s26?.xfip, 2), avg: fmtN(lgP.xfip, 2), key: 'xFIP', src: 'saber' },
+            { label: 'tRA', val: fmtN(s26?.tra, 2), avg: fmtN(lgP.tra, 2), key: 'tRA', src: 'saber' },
+            { label: 'SIERA', val: fmtN(s26?.siera, 2), avg: fmtN(lgP.siera, 2), key: 'SIERA', src: 'saber' },
+            { label: 'K/9', val: fmtN(f3.k9, 2), avg: fmtN(lgP.k9, 2), key: 'K/9', src: 'f3' },
+            { label: 'BB/9', val: fmtN(f3.bb9, 2), avg: fmtN(lgP.bb9, 2), key: 'BB/9', src: 'f3' },
+            { label: 'K/BB', val: fmtN(f3.k_bb, 2), avg: fmtN(lgP.k_bb, 2), key: 'K/BB', src: 'f3' },
+            { label: 'LOB%', val: fmtN(f3.lob_pct, 1, '%'), avg: fmtN(lgP.lob_pct, 1, '%'), key: 'LOB%', src: 'f3' }
+          ],
+          basic: [
+            { label: '경기', val: fmtInt(f3.g), avg: '-', key: '경기', src: 'f3' },
+            { label: '선발', val: fmtInt(f3.gs), avg: '-', key: '선발', src: 'f3' },
+            { label: '구원', val: fmtInt(f3.gr), avg: '-', key: '구원', src: 'f3' },
+            { label: '연투(경기)', val: fmtInt(f3.b2b_g), avg: '-', key: '연투(경기)', src: 'f3' },
+            { label: '연투(일)', val: fmtInt(f3.b2b_d), avg: '-', key: '연투(일)', src: 'f3' },
+            { label: '승', val: fmtInt(f3.w), avg: '-', key: '승', src: 'f3' },
+            { label: '패', val: fmtInt(f3.l), avg: '-', key: '패', src: 'f3' },
+            { label: '승률', val: fmtAvg3(f3.wpct), avg: '-', key: '승률', src: 'f3' },
+            { label: '홀드', val: fmtInt(f3.hld), avg: '-', key: '홀드', src: 'f3' },
+            { label: '세이브', val: fmtInt(f3.sv), avg: '-', key: '세이브', src: 'f3' },
+            { label: 'HP', val: fmtInt(f3.hp), avg: '-', key: 'HP', src: 'f3' },
+            { label: 'SP', val: fmtInt(f3.sp), avg: '-', key: 'SP', src: 'f3' },
+            { label: '구원승', val: fmtInt(f3.rw), avg: '-', key: '구원승', src: 'f3' },
+            { label: '구원패', val: fmtInt(f3.rl), avg: '-', key: '구원패', src: 'f3' },
+            { label: '완투', val: fmtInt(f3.cg), avg: '-', key: '완투', src: 'f3' },
+            { label: '완봉', val: fmtInt(f3.sho), avg: '-', key: '완봉', src: 'f3' },
+            { label: '무사사구', val: fmtInt(f3.nobbg), avg: '-', key: '무사사구', src: 'f3' },
+            { label: '무실점', val: fmtInt(f3.scoreless), avg: '-', key: '무실점', src: 'f3' }
+          ],
+          runs: [
+            { label: '방어율', val: fmtN(f3.era, 2), avg: fmtN(lgP.era, 2), accent: true, key: '방어율', src: 'f3' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: '-', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'RSAA', val: fmtN(s26?.rsaa, 1), avg: '-', key: 'RSAA', src: 'saber' },
+            { label: 'FIP', val: fmtN(s26?.fip, 2), avg: fmtN(lgP.fip, 2), key: 'FIP', src: 'saber' },
+            { label: 'xFIP', val: fmtN(s26?.xfip, 2), avg: fmtN(lgP.xfip, 2), key: 'xFIP', src: 'saber' },
+            { label: 'tRA', val: fmtN(s26?.tra, 2), avg: fmtN(lgP.tra, 2), key: 'tRA', src: 'saber' },
+            { label: 'kwERA', val: fmtN(s26?.kwera, 2), avg: fmtN(lgP.kwera, 2), key: 'kwERA', src: 'saber' },
+            { label: 'SIERA', val: fmtN(s26?.siera, 2), avg: fmtN(lgP.siera, 2), key: 'SIERA', src: 'saber' },
+            { label: 'FIP-', val: s26?.fip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'xFIP-', val: s26?.xfip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'tRA-', val: s26?.tra_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'SIERA-', val: s26?.siera_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'FIP(f3)', val: fmtN(f3.fip, 2), avg: fmtN(lgP.fip_f3, 2), key: 'FIP(f3)', src: 'f3' },
+            { label: 'RSAA(f3)', val: fmtN(f3.rsaa, 2), avg: '-', key: 'RSAA(f3)', src: 'f3' },
+            { label: 'RSWIN', val: fmtN(f3.rswin, 2), avg: '-', key: 'RSWIN', src: 'f3' },
+            { label: 'PR', val: fmtN(f3.pr, 2), avg: '-', key: 'PR', src: 'f3' },
+            { label: '실점', val: fmtInt(f3.r), avg: '-', key: '실점', src: 'f3' },
+            { label: '자책', val: fmtInt(f3.er), avg: '-', key: '자책', src: 'f3' },
+            { label: 'LOB%', val: fmtN(f3.lob_pct, 1, '%'), avg: fmtN(lgP.lob_pct, 1, '%'), key: 'LOB%', src: 'f3' }
+          ],
+          control: [
+            { label: '이닝', val: f3.ip_str ?? '-', avg: '-', key: '이닝', src: 'f3' },
+            { label: '피타자', val: fmtInt(f3.tbf), avg: '-', key: '피타자', src: 'f3' },
+            { label: '총 투구수', val: fmtInt(f3.pitches), avg: '-', key: '총 투구수', src: 'f3' },
+            { label: 'P/IP', val: fmtN(f3.p_ip, 1), avg: fmtN(lgP.p_ip, 1), key: 'P/IP', src: 'f3' },
+            { label: 'K%', val: fmtN(s26?.k_pct, 1, '%'), avg: fmtN(lgP.k_pct, 1, '%'), key: 'K%', src: 'saber' },
+            { label: 'BB%', val: fmtN(s26?.bb_pct, 1, '%'), avg: fmtN(lgP.bb_pct, 1, '%'), key: 'BB%', src: 'saber' },
+            { label: 'K-BB%', val: fmtN(s26?.k_bb_pct, 1, '%'), avg: fmtN(lgP.k_bb_pct, 1, '%'), key: 'K-BB%', src: 'saber' },
+            { label: 'K/9', val: fmtN(f3.k9, 2), avg: fmtN(lgP.k9, 2), key: 'K/9', src: 'f3' },
+            { label: 'BB/9', val: fmtN(f3.bb9, 2), avg: fmtN(lgP.bb9, 2), key: 'BB/9', src: 'f3' },
+            { label: 'K/BB', val: fmtN(f3.k_bb, 2), avg: fmtN(lgP.k_bb, 2), key: 'K/BB', src: 'f3' },
+            { label: 'HR/9', val: fmtN(f3.hr9, 2), avg: fmtN(lgP.hr9, 2), key: 'HR/9', src: 'f3' },
+            { label: '피안타', val: fmtInt(f3.ha), avg: '-', key: '피안타', src: 'f3' },
+            { label: '피홈런', val: fmtInt(f3.hra), avg: '-', key: '피홈런', src: 'f3' },
+            { label: '탈삼진', val: fmtInt(f3.so), avg: '-', key: '탈삼진', src: 'f3' },
+            { label: '볼넷', val: fmtInt(f3.bb), avg: '-', key: '볼넷', src: 'f3' },
+            { label: '고의사구', val: fmtInt(f3.ibb), avg: '-', key: '고의사구', src: 'f3' },
+            { label: '사구', val: fmtInt(f3.hbp), avg: '-', key: '사구', src: 'f3' },
+            { label: '폭투', val: fmtInt(f3.wp), avg: '-', key: '폭투', src: 'f3' },
+            { label: '보크', val: fmtInt(f3.bk), avg: '-', key: '보크', src: 'f3' },
+            { label: '피타율', val: fmtAvg3(f3.baa), avg: fmtAvg3(lgP.baa), key: '피타율', src: 'f3' },
+            { label: '피출루율', val: fmtAvg3(f3.bobp), avg: fmtAvg3(lgP.bobp), key: '피출루율', src: 'f3' },
+            { label: '피장타율', val: fmtAvg3(f3.bslg), avg: fmtAvg3(lgP.bslg), key: '피장타율', src: 'f3' },
+            { label: '피BABIP', val: fmtAvg3(f3.bbabip), avg: fmtAvg3(lgP.bbabip), key: '피BABIP', src: 'f3' },
+            { label: 'DER', val: fmtAvg3(s26?.der), avg: fmtAvg3(lgP.der), key: 'DER', src: 'saber' }
+          ],
+          role_bb: [
+            { label: 'QS率', val: fmtN(f3.qs_pct, 1, '%'), avg: fmtN(lgP.qs_pct, 1, '%'), key: 'QS率', src: 'f3' },
+            { label: 'HQS率', val: fmtN(f3.hqs_pct, 1, '%'), avg: fmtN(lgP.hqs_pct, 1, '%'), key: 'HQS率', src: 'f3' },
+            { label: 'SQS率', val: fmtN(f3.sqs_pct, 1, '%'), avg: fmtN(lgP.sqs_pct, 1, '%'), key: 'SQS率', src: 'f3' },
+            { label: '원호율', val: fmtN(f3.rs, 2), avg: fmtN(lgP.rs, 2), key: '원호율', src: 'f3' },
+            { label: '원호이닝', val: fmtN(f3.rs_ip, 0), avg: '-', key: '원호이닝', src: 'f3' },
+            { label: '원호점', val: fmtInt(f3.rs_r), avg: '-', key: '원호점', src: 'f3' },
+            { label: 'IPR', val: fmtN(f3.ipr, 2), avg: fmtN(lgP.ipr, 2), key: 'IPR', src: 'f3' },
+            { label: 'NHB', val: fmtInt(f3.nhb), avg: '-', key: 'NHB', src: 'f3' },
+            { label: 'NHB%', val: fmtN(f3.nhb_pct, 1, '%'), avg: fmtN(lgP.nhb_pct, 1, '%'), key: 'NHB%', src: 'f3' },
+            { label: '실점시이닝', val: f3.r_ip_str ?? '-', avg: '-', key: '실점시이닝', src: 'f3' },
+            { label: '구원이닝', val: f3.gr_ip_str ?? '-', avg: '-', key: '구원이닝', src: 'f3' },
+            { label: '구원실점', val: fmtInt(f3.gr_r), avg: '-', key: '구원실점', src: 'f3' },
+            { label: 'KD', val: fmtInt(f3.kd), avg: '-', key: 'KD', src: 'f3' },
+            { label: 'GO/AO', val: fmtN(f3.go_ao, 2), avg: fmtN(lgP.go_ao, 2), key: 'GO/AO', src: 'f3' },
+            { label: 'HR/FB%', val: fmtN(s26?.hr_fb_pct, 1, '%'), avg: fmtN(lgP.hr_fb_pct, 1, '%'), key: 'HR/FB%', src: 'saber' },
+            { label: 'GB%', val: fmtN(s26?.gb_pct, 1, '%'), avg: fmtN(lgP.gb_pct, 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'LD%', val: fmtN(s26?.ld_pct, 1, '%'), avg: fmtN(lgP.ld_pct, 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'FB%', val: fmtN(s26?.fb_pct, 1, '%'), avg: fmtN(lgP.fb_pct, 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'PU%', val: fmtN(s26?.pu_pct, 1, '%'), avg: fmtN(lgP.pu_pct, 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' }
+          ]
+        };
+        renderCards(pCatMetricsMap[activeCat] || pCatMetricsMap.summary);
 
         // Pitcher Pitch Value inside Card 1
         pitchDetailWrap.classList.remove('hidden');
@@ -2473,49 +2692,49 @@
 
         const catMetricsMap = {
           summary: [
-            { label: '경기', val: fmtInt(f3.g), avg: fmtN(lg.g, 1), avgPrefix: '1인 평균', key: '경기', src: 'f3' },
-            { label: '타석', val: fmtInt(paVal), avg: fmtN(lg.pa, 1), avgPrefix: '1인 평균', key: '타석', src: 'saber' },
+            { label: '경기', val: fmtInt(f3.g), avg: '-', key: '경기', src: 'f3' },
+            { label: '타석', val: fmtInt(paVal), avg: '-', key: '타석', src: 'saber' },
             { label: '타율', val: fmtAvg3(f3.avg ?? item.avg), avg: fmtAvg3(lg.avg), key: '타율', src: 'saber' },
             { label: 'OPS', val: fmtAvg3(s26?.ops ?? f3.ops), avg: fmtAvg3(lg.ops), key: 'OPS', src: 'saber' },
-            { label: 'WAR', val: fmtN(s26?.war, 1), avg: fmtN(lg.war, 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: '-', accent: true, key: 'WAR', src: 'saber' },
             { label: 'wRC+', val: s26?.wrc_plus ?? '-', avg: '100', accent: true, key: 'wRC+', src: 'saber' },
-            { label: 'RC', val: fmtN(f3.rc, 2), avg: fmtN(lg.rc, 2), avgPrefix: '1인 평균', key: 'RC', src: 'f3' },
-            { label: 'XR', val: fmtN(f3.xr, 2), avg: fmtN(lg.xr, 2), avgPrefix: '1인 평균', key: 'XR', src: 'f3' },
+            { label: 'RC', val: fmtN(f3.rc, 2), avg: '-', key: 'RC', src: 'f3' },
+            { label: 'XR', val: fmtN(f3.xr, 2), avg: '-', key: 'XR', src: 'f3' },
             { label: 'NOI', val: fmtN(f3.noi, 1), avg: fmtN(lg.noi, 1), key: 'NOI', src: 'f3' },
             { label: 'GPA', val: fmtAvg3(f3.gpa), avg: fmtAvg3(lg.gpa), key: 'GPA', src: 'f3' },
             { label: 'IsoD', val: fmtAvg3(f3.isod), avg: fmtAvg3(lg.isod), key: 'IsoD', src: 'f3' },
             { label: 'BB/K', val: fmtN(f3.bb_k, 2), avg: fmtN(lg.bb_k, 2), key: 'BB/K', src: 'f3' },
             { label: '득점권', val: fmtAvg3(f3.risp), avg: fmtAvg3(lg.risp), key: '득점권', src: 'f3' },
-            { label: '도루', val: fmtInt(f3.sb), avg: fmtN(lg.sb, 1), avgPrefix: '1인 평균', key: '도루', src: 'f3' }
+            { label: '도루', val: fmtInt(f3.sb), avg: '-', key: '도루', src: 'f3' }
           ],
           runs: [
-            { label: '득점', val: fmtInt(f3.runs), avg: fmtN(lg.runs, 1), avgPrefix: '1인 평균', key: '득점', src: 'f3' },
-            { label: '타점', val: fmtInt(f3.rbi), avg: fmtN(lg.rbi, 1), avgPrefix: '1인 평균', key: '타점', src: 'f3' },
-            { label: 'WAR', val: fmtN(s26?.war, 1), avg: fmtN(lg.war, 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
+            { label: '득점', val: fmtInt(f3.runs), avg: '-', key: '득점', src: 'f3' },
+            { label: '타점', val: fmtInt(f3.rbi), avg: '-', key: '타점', src: 'f3' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: '-', accent: true, key: 'WAR', src: 'saber' },
             { label: 'wRC+', val: s26?.wrc_plus ?? '-', avg: '100', accent: true, key: 'wRC+', src: 'saber' },
-            { label: 'wRAA', val: fmtN(s26?.wraa, 1), avg: fmtN(lg.wraa, 1), avgPrefix: '1인 평균', key: 'wRAA', src: 'saber' },
+            { label: 'wRAA', val: fmtN(s26?.wraa, 1), avg: '-', key: 'wRAA', src: 'saber' },
             { label: 'wOBA', val: fmtAvg3(s26?.woba), avg: fmtAvg3(lg.woba), key: 'wOBA', src: 'saber' },
             { label: 'OPS', val: fmtAvg3(s26?.ops ?? f3.ops), avg: fmtAvg3(lg.ops), key: 'OPS', src: 'saber' },
             { label: 'NOI', val: fmtN(f3.noi, 1), avg: fmtN(lg.noi, 1), key: 'NOI', src: 'f3' },
             { label: 'GPA', val: fmtAvg3(f3.gpa), avg: fmtAvg3(lg.gpa), key: 'GPA', src: 'f3' },
-            { label: 'RC', val: fmtN(f3.rc, 2), avg: fmtN(lg.rc, 2), avgPrefix: '1인 평균', key: 'RC', src: 'f3' },
+            { label: 'RC', val: fmtN(f3.rc, 2), avg: '-', key: 'RC', src: 'f3' },
             { label: 'RC27', val: fmtN(f3.rc27, 2), avg: fmtN(lg.rc27, 2), key: 'RC27', src: 'f3' },
-            { label: 'XR', val: fmtN(f3.xr, 2), avg: fmtN(lg.xr, 2), avgPrefix: '1인 평균', key: 'XR', src: 'f3' },
+            { label: 'XR', val: fmtN(f3.xr, 2), avg: '-', key: 'XR', src: 'f3' },
             { label: 'XR27', val: fmtN(f3.xr27, 2), avg: fmtN(lg.xr27, 2), key: 'XR27', src: 'f3' },
-            { label: 'RCAA', val: fmtN(f3.rcaa, 2), avg: fmtN(lg.rcaa, 2), avgPrefix: '1인 평균', key: 'RCAA', src: 'f3' },
-            { label: 'XR+', val: fmtN(f3.xr_plus, 2), avg: fmtN(lg.xr_plus, 2), avgPrefix: '1인 평균', key: 'XR+', src: 'f3' },
-            { label: 'RCWIN', val: fmtN(f3.rcwin, 2), avg: fmtN(lg.rcwin, 2), avgPrefix: '1인 평균', key: 'RCWIN', src: 'f3' },
-            { label: 'XRWIN', val: fmtN(f3.xrwin, 2), avg: fmtN(lg.xrwin, 2), avgPrefix: '1인 평균', key: 'XRWIN', src: 'f3' },
+            { label: 'RCAA', val: fmtN(f3.rcaa, 2), avg: '-', key: 'RCAA', src: 'f3' },
+            { label: 'XR+', val: fmtN(f3.xr_plus, 2), avg: '-', key: 'XR+', src: 'f3' },
+            { label: 'RCWIN', val: fmtN(f3.rcwin, 2), avg: '-', key: 'RCWIN', src: 'f3' },
+            { label: 'XRWIN', val: fmtN(f3.xrwin, 2), avg: '-', key: 'XRWIN', src: 'f3' },
             { label: 'TA', val: fmtAvg3(f3.ta), avg: fmtAvg3(lg.ta), key: 'TA', src: 'f3' }
           ],
           obp: [
             { label: '타율', val: fmtAvg3(f3.avg ?? item.avg), avg: fmtAvg3(lg.avg), key: '타율', src: 'saber' },
             { label: 'OBP', val: fmtAvg3(s26?.obp ?? f3.obp), avg: fmtAvg3(lg.obp), accent: true, key: 'OBP', src: 'saber' },
             { label: 'IsoD', val: fmtAvg3(f3.isod), avg: fmtAvg3(lg.isod), key: 'IsoD', src: 'f3' },
-            { label: '볼넷', val: fmtInt(f3.bb), avg: fmtN(lg.bb, 1), avgPrefix: '1인 평균', key: '볼넷', src: 'f3' },
-            { label: '고의사구', val: fmtInt(f3.ibb), avg: fmtN(lg.ibb, 1), avgPrefix: '1인 평균', key: '고의사구', src: 'f3' },
-            { label: '사구', val: fmtInt(f3.hbp), avg: fmtN(lg.hbp, 1), avgPrefix: '1인 평균', key: '사구', src: 'f3' },
-            { label: '삼진', val: fmtInt(f3.so ?? item.so), avg: fmtN(lg.so, 1), avgPrefix: '1인 평균', key: '삼진', src: 'saber' },
+            { label: '볼넷', val: fmtInt(f3.bb), avg: '-', key: '볼넷', src: 'f3' },
+            { label: '고의사구', val: fmtInt(f3.ibb), avg: '-', key: '고의사구', src: 'f3' },
+            { label: '사구', val: fmtInt(f3.hbp), avg: '-', key: '사구', src: 'f3' },
+            { label: '삼진', val: fmtInt(f3.so ?? item.so), avg: '-', key: '삼진', src: 'saber' },
             { label: 'BB%', val: fmtN(s26?.bb_pct, 1, '%'), avg: fmtN(lg.bb_pct, 1, '%'), key: 'BB%', src: 'saber' },
             { label: 'K%', val: fmtN(s26?.k_pct, 1, '%'), avg: fmtN(lg.k_pct, 1, '%'), key: 'K%', src: 'saber' },
             { label: 'BB/K', val: fmtN(f3.bb_k, 2), avg: fmtN(lg.bb_k, 2), key: 'BB/K', src: 'f3' },
@@ -2525,26 +2744,26 @@
             { label: 'TTO%', val: fmtN(f3.tto_pct, 1, '%'), avg: fmtN(lg.tto_pct, 1, '%'), key: 'TTO%', src: 'f3' }
           ],
           power: [
-            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: fmtN(lg.ab, 1), avgPrefix: '1인 평균', key: '타수', src: 'saber' },
-            { label: '안타', val: fmtInt(f3.h ?? item.h), avg: fmtN(lg.h, 1), avgPrefix: '1인 평균', key: '안타', src: 'saber' },
-            { label: '2루타', val: fmtInt(f3.d2b), avg: fmtN(lg.d2b, 1), avgPrefix: '1인 평균', key: '2루타', src: 'f3' },
-            { label: '3루타', val: fmtInt(f3.d3b), avg: fmtN(lg.d3b, 1), avgPrefix: '1인 평균', key: '3루타', src: 'f3' },
-            { label: '홈런', val: fmtInt(f3.hr ?? item.hr), avg: fmtN(lg.hr, 1), avgPrefix: '1인 평균', key: '홈런', src: 'saber' },
-            { label: '총루타', val: fmtInt(f3.tb), avg: fmtN(lg.tb, 1), avgPrefix: '1인 평균', key: '총루타', src: 'f3' },
+            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: '-', key: '타수', src: 'saber' },
+            { label: '안타', val: fmtInt(f3.h ?? item.h), avg: '-', key: '안타', src: 'saber' },
+            { label: '2루타', val: fmtInt(f3.d2b), avg: '-', key: '2루타', src: 'f3' },
+            { label: '3루타', val: fmtInt(f3.d3b), avg: '-', key: '3루타', src: 'f3' },
+            { label: '홈런', val: fmtInt(f3.hr ?? item.hr), avg: '-', key: '홈런', src: 'saber' },
+            { label: '총루타', val: fmtInt(f3.tb), avg: '-', key: '총루타', src: 'f3' },
             { label: 'SLG', val: fmtAvg3(s26?.slg ?? f3.slg), avg: fmtAvg3(lg.slg), accent: true, key: 'SLG', src: 'saber' },
             { label: 'ISO', val: fmtAvg3(s26?.iso ?? f3.isop), avg: fmtAvg3(lg.iso), key: 'ISO', src: 'saber' },
             { label: 'AB/HR', val: fmtN(f3.ab_hr, 2), avg: fmtN(lg.ab_hr, 2), key: 'AB/HR', src: 'f3' },
             { label: 'HR/FB%', val: fmtN(s26?.hr_fb_pct, 1, '%'), avg: fmtN(lg.hr_fb_pct, 1, '%'), key: 'HR/FB%', src: 'saber' },
-            { label: 'PS', val: fmtN(f3.ps, 2), avg: fmtN(lg.ps, 2), avgPrefix: '1인 평균', key: 'PS', src: 'f3' }
+            { label: 'PS', val: fmtN(f3.ps, 2), avg: '-', key: 'PS', src: 'f3' }
           ],
           speed: [
-            { label: '도루', val: fmtInt(f3.sb), avg: fmtN(lg.sb, 1), avgPrefix: '1인 평균', accent: true, key: '도루', src: 'f3' },
-            { label: '도루실패', val: fmtInt(f3.cs), avg: fmtN(lg.cs, 1), avgPrefix: '1인 평균', key: '도루실패', src: 'f3' },
+            { label: '도루', val: fmtInt(f3.sb), avg: '-', accent: true, key: '도루', src: 'f3' },
+            { label: '도루실패', val: fmtInt(f3.cs), avg: '-', key: '도루실패', src: 'f3' },
             { label: '도루성공률', val: fmtN(f3.sb_pct, 1, '%'), avg: fmtN(lg.sb_pct, 1, '%'), key: '도루성공률', src: 'f3' },
-            { label: '내야안타', val: fmtInt(f3.ifh), avg: fmtN(lg.ifh, 1), avgPrefix: '1인 평균', key: '내야안타', src: 'f3' },
+            { label: '내야안타', val: fmtInt(f3.ifh), avg: '-', key: '내야안타', src: 'f3' },
             { label: '내야안타율', val: fmtN(f3.ifh_pct, 1, '%'), avg: fmtN(lg.ifh_pct, 1, '%'), key: '내야안타율', src: 'f3' },
-            { label: 'PS', val: fmtN(f3.ps, 2), avg: fmtN(lg.ps, 2), avgPrefix: '1인 평균', key: 'PS', src: 'f3' },
-            { label: '3루타', val: fmtInt(f3.d3b), avg: fmtN(lg.d3b, 1), avgPrefix: '1인 평균', key: '3루타', src: 'f3' }
+            { label: 'PS', val: fmtN(f3.ps, 2), avg: '-', key: 'PS', src: 'f3' },
+            { label: '3루타', val: fmtInt(f3.d3b), avg: '-', key: '3루타', src: 'f3' }
           ],
           batted: [
             { label: 'BABIP', val: fmtAvg3(s26?.babip ?? f3.babip), avg: fmtAvg3(lg.babip), accent: true, key: 'BABIP', src: 'saber' },
@@ -2558,17 +2777,17 @@
             { label: '밀어치기%', val: fmtN(oppoP, 1, '%'), avg: fmtN(lg.oppo_p, 1, '%'), key: '밀어치기%', src: 'f3' }
           ],
           situational: [
-            { label: '경기', val: fmtInt(f3.g), avg: fmtN(lg.g, 1), avgPrefix: '1인 평균', key: '경기', src: 'f3' },
-            { label: '타석', val: fmtInt(paVal), avg: fmtN(lg.pa, 1), avgPrefix: '1인 평균', key: '타석', src: 'saber' },
-            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: fmtN(lg.ab, 1), avgPrefix: '1인 평균', key: '타수', src: 'saber' },
-            { label: '득점', val: fmtInt(f3.runs), avg: fmtN(lg.runs, 1), avgPrefix: '1인 평균', key: '득점', src: 'f3' },
-            { label: '타점', val: fmtInt(f3.rbi), avg: fmtN(lg.rbi, 1), avgPrefix: '1인 평균', key: '타점', src: 'f3' },
+            { label: '경기', val: fmtInt(f3.g), avg: '-', key: '경기', src: 'f3' },
+            { label: '타석', val: fmtInt(paVal), avg: '-', key: '타석', src: 'saber' },
+            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: '-', key: '타수', src: 'saber' },
+            { label: '득점', val: fmtInt(f3.runs), avg: '-', key: '득점', src: 'f3' },
+            { label: '타점', val: fmtInt(f3.rbi), avg: '-', key: '타점', src: 'f3' },
             { label: '득점권', val: fmtAvg3(f3.risp), avg: fmtAvg3(lg.risp), accent: true, key: '득점권', src: 'f3' },
-            { label: '희생번트', val: fmtInt(f3.sh), avg: fmtN(lg.sh, 1), avgPrefix: '1인 평균', key: '희생번트', src: 'f3' },
-            { label: '희생플라이', val: fmtInt(f3.sf), avg: fmtN(lg.sf, 1), avgPrefix: '1인 평균', key: '희생플라이', src: 'f3' },
-            { label: '병살타', val: fmtInt(f3.gidp), avg: fmtN(lg.gidp, 1), avgPrefix: '1인 평균', key: '병살타', src: 'f3' },
-            { label: '실책', val: fmtInt(f3.err), avg: fmtN(lg.err, 1), avgPrefix: '1인 평균', key: '실책', src: 'f3' },
-            { label: '포일', val: fmtInt(f3.pb), avg: fmtN(lg.pb, 1), avgPrefix: '1인 평균', key: '포일', src: 'f3' },
+            { label: '희생번트', val: fmtInt(f3.sh), avg: '-', key: '희생번트', src: 'f3' },
+            { label: '희생플라이', val: fmtInt(f3.sf), avg: '-', key: '희생플라이', src: 'f3' },
+            { label: '병살타', val: fmtInt(f3.gidp), avg: '-', key: '병살타', src: 'f3' },
+            { label: '실책', val: fmtInt(f3.err), avg: '-', key: '실책', src: 'f3' },
+            { label: '포일', val: fmtInt(f3.pb), avg: '-', key: '포일', src: 'f3' },
             { label: 'HR승패', val: f3.hr_wl || '-', avg: '-', key: 'HR승패', src: 'f3' }
           ]
         };
@@ -2586,8 +2805,8 @@
       // Section 2: Heatmap ONLY
       if (item.hm26_grid) {
         hmTitle.textContent = isP
-          ? '2. 히트맵 (Profiler - Detail 구종별)'
-          : '2. 히트맵 (Profiler - Detail 구종군별)';
+          ? '2. 구종별 피칭 히트맵'
+          : '2. 구종군별 배팅 히트맵';
         hmLegend.innerHTML = '';
         hmSingleWrap.classList.add('hidden');
         hmImg.removeAttribute('src');
@@ -2631,7 +2850,7 @@
           CU: '커브 (Curveball)', KC: '너클커브 (Knuckle Curve)',
           CH: '체인지업 (Changeup)', FS: '스플리터 (Splitter)', KN: '너클볼 (Knuckleball)'
         };
-        hmTitle.textContent = '2. 히트맵 (Profiler - Detail · 상단: # Right / 하단: # Left)';
+        hmTitle.textContent = isP ? '2. 구종별 피칭 히트맵' : '2. 구종군별 배팅 히트맵';
         if (isP) {
           const pv = (item.pv26 || []).slice().sort((a, b) => (b.pitches || 0) - (a.pitches || 0));
           const handBadges = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">상단: # Right (우타)</span><span class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">하단: # Left (좌타)</span>';
@@ -2649,7 +2868,7 @@
         hmWrap.classList.remove('hidden');
         hmEmpty.classList.add('hidden');
       } else {
-        hmTitle.textContent = '2. 히트맵 (Profiler - Detail)';
+        hmTitle.textContent = isP ? '2. 구종별 피칭 히트맵' : '2. 구종군별 배팅 히트맵';
         hmWrap.classList.add('hidden');
         hmImg.removeAttribute('src');
         hmLegend.innerHTML = '';
@@ -2676,6 +2895,7 @@
       state.saberRole = 'ALL';
       state.saberQuery = '';
       state.saberBatterCat = 'summary';
+      state.saberPitcherCat = 'summary';
       if (state.saberMode === 'pitcher') state.selectedSaberPitcherIdx = null;
       else state.selectedSaberBatterIdx = null;
       state.saberSort = { col: 'war26', dir: -1 };
@@ -2696,55 +2916,35 @@
     document.getElementById('hmZoomModal').addEventListener('click', () => {
       document.getElementById('hmZoomModal').classList.add('hidden');
     });
-    // Initial render: fast core load first, heatmaps lazy-loaded in background
-    async function loadHeatmapsInBackground() {
-      try {
-        const [r1, r2] = await Promise.all([
-          fetch('./npb_hm_1.json').then(r => r.ok ? r.json() : null),
-          fetch('./npb_hm_2.json').then(r => r.ok ? r.json() : null),
-        ]);
-        [r1, r2].forEach(chunk => {
-          if (!chunk) return;
-          if (chunk.batters) {
-            for (const [k, v] of Object.entries(chunk.batters)) {
-              const i = Number(k);
-              if (batters[i]) batters[i].hm26_grid = v;
-            }
-          }
-          if (chunk.pitchers) {
-            for (const [k, v] of Object.entries(chunk.pitchers)) {
-              const i = Number(k);
-              if (pitchers[i]) pitchers[i].hm26_grid = v;
-            }
-          }
-        });
-        heatmapsLoaded = true;
-        if (state.activeTab === 'saber') renderSaberTab();
-      } catch (e) {
-        console.warn('Background heatmap load skipped:', e);
-      }
-    }
+    // Initial render
+    renderTeamsTab();
 
-    async function initDashboard() {
-      const kpi = document.getElementById('teamKpiRow');
-      if (kpi) {
-        kpi.innerHTML = '<div class="col-span-full bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-600 font-medium">데이터를 불러오는 중입니다...</div>';
-      }
-      try {
-        const res = await fetch('./npb_data_ko.json');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        hydrateData(data);
-        renderTeamsTab();
-        loadHeatmapsInBackground();
-      } catch (err) {
-        console.error('Failed to load npb_data_ko.json:', err);
-        if (kpi) {
-          kpi.innerHTML = '<div class="col-span-full bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-sm font-semibold">데이터 파일(<code>npb_data_ko.json</code>)을 불러오지 못했습니다. 웹 호스팅에 모든 파일을 같은 폴더로 올려서 접속해 주세요.</div>';
+    // Lazy background load for split heatmap grids (keeps initial load fast)
+    (async function loadHeatmaps() {
+      for (const hmFile of ['./npb_hm_1.json', './npb_hm_2.json']) {
+        try {
+          const r = await fetch(hmFile);
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d && d.batters) {
+            for (const [k, v] of Object.entries(d.batters)) {
+              const idx = Number(k);
+              if (batters[idx]) batters[idx].hm26_grid = v;
+            }
+          }
+          if (d && d.pitchers) {
+            for (const [k, v] of Object.entries(d.pitchers)) {
+              const idx = Number(k);
+              if (pitchers[idx]) pitchers[idx].hm26_grid = v;
+            }
+          }
+          if (state.activeTab === 'saber') renderSaberDetail();
+        } catch (e) {
+          console.warn('히트맵 로드 실패:', hmFile, e);
         }
       }
-    }
-    initDashboard();
+    })();
+    })();
   </script>
 
 </body>
