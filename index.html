@@ -82,7 +82,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Npb Data 2026</h1>
-          <p class="text-xs text-slate-400">12개 구단 · 타자 359명 · 투수 379명 (f3 · baseballdata.jp · NPB BASEMENT)</p>
+          <p class="text-xs text-slate-400">12개 구단 · 타자 359명 · 투수 383명 (f3 · baseballdata.jp · NPB BASEMENT)</p>
         </div>
       </div>
       <nav id="mainNav" class="flex flex-nowrap items-center gap-1 sm:gap-1.5 bg-slate-800/80 p-1 rounded-xl w-full sm:w-fit overflow-x-auto">
@@ -546,31 +546,49 @@
               <div class="flex items-center gap-2.5 flex-wrap">
                 <span id="sbIpPaBadge" class="text-xs font-semibold text-slate-600 tabular-nums">-</span>
                 <a id="sbProfilerHomeLink" href="https://npbbasement.com/pitching" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-700 hover:underline">NPB BASEMENT ↗</a>
+                <a id="sbF3Link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-emerald-700 hover:underline">f3 원본 ↗</a>
                 <button id="sbGlossaryToggleBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200">용어 사전</button>
               </div>
             </div>
             <div id="sbGlossaryPanel" class="hidden mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-slate-800">2026 세이버 지표 용어 정리</h4>
+                <h4 class="text-xs font-bold text-slate-800">2026 세이버 · f3 지표 용어 정리</h4>
                 <button id="sbGlossaryCloseBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 font-semibold">닫기 ✕</button>
               </div>
-              <div id="sbGlossaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+              <div id="sbGlossaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] max-h-80 overflow-y-auto pr-1"></div>
             </div>
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 class="text-sm sm:text-base font-bold text-slate-900">1. 베이직 스탯 (Basic Stats · 2026 NPB BASEMENT)</h3>
-              <span class="text-[11px] text-slate-500">수치 클릭 시 용어 설명 표시</span>
+              <h3 id="sbUnifiedSectionTitle" class="text-sm sm:text-base font-bold text-slate-900">1. 통합 스탯 (2026 NPB BASEMENT · f3)</h3>
+              <span class="text-[11px] text-slate-500">수치·지표명 클릭 시 상세 설명 및 리그 평균 표시</span>
             </div>
-            <div id="sbBasicGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2"></div>
-            <p id="sbBasicEmpty" class="hidden text-xs text-slate-500 py-1">2026 세이버 Basic Stats 데이터가 없는 선수입니다.</p>
+            <div id="sbBatterCatTabs" class="hidden flex flex-wrap gap-1.5"></div>
+            <div id="sbBasicGrid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+            <p id="sbBasicEmpty" class="hidden text-xs text-slate-500 py-1">선수를 선택하면 2026 통합 스탯이 표시됩니다.</p>
+
+            <div id="sbPitchDetailWrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-800">구종별 Pitch Value (2026)</h4>
+                <span class="text-[11px] text-slate-400">열 제목 클릭 시 설명 표시</span>
+              </div>
+              <div id="sbDetailTableWrap" class="hidden table-scroll border border-slate-200 rounded-xl">
+                <table class="w-full text-[10px] sm:text-xs text-left tabular-nums leading-tight whitespace-nowrap">
+                  <thead id="sbDetailTableHead" class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200"></thead>
+                  <tbody id="sbDetailTableBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+              <p id="sbDetailEmpty" class="hidden text-xs text-slate-500 py-1">등록된 2026 구종별 Pitch Value 데이터가 없습니다.</p>
+            </div>
+
             <div id="sbTermExplainBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 text-xs text-slate-800">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
                     <span id="sbTermTitle" class="font-extrabold text-indigo-900 text-sm">-</span>
                     <span id="sbTermValue" class="px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-700 tabular-nums">-</span>
+                    <span id="sbTermSource" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">-</span>
                   </div>
                   <p id="sbTermDesc" class="mt-1 leading-relaxed text-slate-700">-</p>
                 </div>
@@ -581,32 +599,11 @@
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <h3 id="sbDetailSectionTitle" class="text-sm sm:text-base font-bold text-slate-900">2. 세부 스탯 (구종별 Pitch Value · 2026)</h3>
-              <span class="text-[11px] text-slate-500">지표명(헤더) 클릭 시 용어 설명 표시</span>
+              <h3 id="sbHeatmapTitle" class="text-sm sm:text-base font-bold text-slate-900">2. 히트맵 (Profiler - Detail)</h3>
+              <span class="text-[11px] text-slate-400">클릭 시 확대</span>
             </div>
-            <div id="sbDetailTableWrap" class="hidden table-scroll border border-slate-200 rounded-xl">
-              <table class="w-full text-[10px] sm:text-xs text-left tabular-nums leading-tight whitespace-nowrap">
-                <thead id="sbDetailTableHead" class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200"></thead>
-                <tbody id="sbDetailTableBody" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-            <p id="sbDetailEmpty" class="text-xs text-slate-500 py-1">등록된 2026 구종별 Pitch Value 데이터가 없습니다.</p>
-            <div id="sbDetailExplainBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 text-xs text-slate-800">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span id="sbDetailTermTitle" class="font-extrabold text-indigo-900 text-sm">-</span>
-                  </div>
-                  <p id="sbDetailTermDesc" class="mt-1 leading-relaxed text-slate-700">-</p>
-                </div>
-                <button id="sbDetailTermCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 rounded" aria-label="닫기">✕</button>
-              </div>
-            </div>
-            <div id="sbHeatmapWrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <h4 id="sbHeatmapTitle" class="text-xs sm:text-sm font-bold text-slate-800">Profiler - Detail 히트맵 (상단: # Right / 하단: # Left)</h4>
-                <span class="text-[11px] text-slate-400">클릭 시 확대</span>
-              </div>
+            <p id="sbHeatmapEmpty" class="text-xs text-slate-500 py-1">선수를 선택하면 구종별·구종군별 히트맵이 표시됩니다.</p>
+            <div id="sbHeatmapWrap" class="hidden space-y-2">
               <div id="sbHeatmapLegend" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
               <div id="sbHeatmapGrid" class="hidden space-y-4"></div>
               <div id="sbHeatmapSingleWrap" class="bg-slate-50 rounded-xl border border-slate-200 p-2 sm:p-3 flex justify-center">
@@ -623,7 +620,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8 max-w-4xl mx-auto space-y-6 text-sm leading-relaxed text-slate-700">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900 mb-2">데이터 출처 및 분석 방법</h2>
-          <p>이 대시보드는 사용자가 수집한 NPB 2026 정규시즌 통합 데이터(타자 359명, 투수 379명)를 단일 웹앱 내부에 탑재해 오프라인에서도 즉시 탐색할 수 있도록 구성했습니다.</p>
+          <p>이 대시보드는 사용자가 수집한 NPB 2026 정규시즌 통합 데이터(타자 359명, 투수 383명)를 단일 웹앱 내부에 탑재해 오프라인에서도 즉시 탐색할 수 있도록 구성했습니다.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -928,6 +925,7 @@
       saberSort: { col: 'war26', dir: -1 },
       selectedSaberPitcherIdx: null,
       selectedSaberBatterIdx: null,
+      saberBatterCat: 'summary',
       teamSort: 'pull',
       teamTableSort: { col: 'pullPct', dir: -1 },
       selectedTeam: teams[0]?.ko_team || '한신',
@@ -1796,7 +1794,8 @@
 
     // --- 2026 SABER TAB ---
     const SABER_GLOSSARY = {
-      'WAR': '대체 선수(Replacement Level) 대비 팀에 몇 승을 더 안겨주었는지 나타내는 종합 기여도 지표입니다.',
+      // 공통 / 투수 세이버 (NPB BASEMENT)
+      'WAR': '대체 선수(Replacement Level) 대비 팀에 몇 승을 더 안겨주었는지 나타내는 종합 승리 기여도 지표입니다.',
       'RSAA': '리그 평균 투수 대비 실점을 얼마나 억제했는지(Runs Saved Above Average) 나타냅니다.',
       'FIP': '수비 무관 평균자책점. 삼진·볼넷·홈런만으로 투수의 실점 억제력을 평가합니다.',
       'xFIP': 'FIP에서 피홈런을 리그 평균 HR/FB 비율로 보정한 기대 평균자책점입니다.',
@@ -1804,20 +1803,80 @@
       'kwERA': '탈삼진과 볼넷 비율만으로 산출한 간이 기대 평균자책점입니다.',
       'SIERA': 'Skill-Interactive ERA. 수비·운의 변동을 배제하고 탈삼진·볼넷·땅볼 비율의 상호작용을 반영한 지표입니다.',
       'FIP- / tRA- / SIERA-': '파크팩터와 리그 평균을 100으로 보정한 지표입니다. 낮을수록 우수합니다 (예: 70이면 리그 평균보다 30% 뛰어남).',
-      'wRAA': '리그 평균 타자 대비 타격으로 몇 점을 더 기여했는지 나타내는 누적 득점 기여 지표입니다.',
-      'wRC+': '파크팩터와 리그 환경을 보정한 타석당 득점 생산력입니다. 리그 평균이 100입니다.',
-      'wOBA': '단타·2루타·3루타·홈런·볼넷·사구 등에 실제 득점 가치를 가중치로 부여해 출루율 스케일로 환산한 종합 공격 지표입니다.',
-      'OPS': '출루율(OBP)과 장타율(SLG)을 합산한 지표(OBP + SLG)로, 타자의 출루 능력과 장타력을 종합적으로 보여줍니다.',
-      'OBP': '출루율(On-Base Percentage). 타석에서 안타·볼넷·사구 등으로 출루한 비율((안타 + 볼넷 + 사구) ÷ (타수 + 볼넷 + 사구 + 희생플라이))입니다.',
-      'SLG': '장타율(Slugging Percentage). 타수당 총루타 비율((단타 + 2×2루타 + 3×3루타 + 4×홈런) ÷ 타수)로 타자의 순수 장타 생산력을 나타냅니다.',
-      'ISO': '순장타율(장타율 - 타율)로 순수 장타 생산 능력을 나타냅니다.',
-      'BABIP': '홈런을 제외한 인플레이 타구의 안타 비율입니다.',
-      'K%': '상대 타석 중 탈삼진 비율(%)입니다.',
-      'BB%': '상대 타석 중 볼넷 비율(%)입니다.',
-      'K-BB%': 'K%에서 BB%를 뺀 값(%)으로 투수의 순수 구위·제구 지표입니다.',
       'DER': '홈런을 제외한 인플레이 타구 중 수비로 아웃 처리된 비율입니다.',
-      'HR/FB%': '외야 플라이 타구 중 홈런 비율(%)입니다.',
+      'K-BB%': '탈삼진율(K%)에서 볼넷율(BB%)을 뺀 값(%)으로 투수의 순수 구위·제구 지표입니다.',
+      'K%': '총 타석(또는 상대 타석) 중 탈삼진 비율(%)입니다.',
+      'BB%': '총 타석(또는 상대 타석) 중 볼넷 비율(%)입니다.',
+      // 타자 세이버 (NPB BASEMENT)
+      'wRAA': '리그 평균 타자 대비 타격으로 몇 점을 더 기여했는지 나타내는 누적 득점 기여 지표입니다.',
+      'wRC+': '파크팩터와 리그 환경을 보정한 타석당 득점 생산력입니다. 리그 평균이 100입니다 (예: 130이면 리그 평균보다 30% 우수).',
+      'wOBA': '단타·2루타·3루타·홈런·볼넷·사구 등에 실제 득점 가치를 가중치로 부여해 출루율 스케일로 환산한 종합 공격 지표입니다.',
+      'OPS': '출루율(OBP)과 장타율(SLG)을 합산한 지표(OBP + SLG)로, 출루 능력과 장타력을 종합적으로 보여줍니다.',
+      'OBP': '출루율(On-Base Percentage). (안타 + 볼넷 + 사구) ÷ (타수 + 볼넷 + 사구 + 희생플라이)로 계산합니다.',
+      'SLG': '장타율(Slugging Percentage). 총루타 ÷ 타수((단타 + 2×2루타 + 3×3루타 + 4×홈런) ÷ 타수)로 장타 생산력을 나타냅니다.',
+      'ISO': '순장타율(IsoP = SLG - AVG). 단타를 제외한 순수 장타(2루타 이상) 생산 능력을 측정합니다.',
+      'BABIP': '홈런을 제외한 인플레이 타구의 안타 비율((안타 - 홈런) ÷ (타수 - 삼진 - 홈런 + 희생플라이))입니다.',
+      'HR/FB%': '외야 플라이볼(뜬공) 중 홈런이 된 비율(%)입니다.',
+      'GB%': '인플레이 타구 중 땅볼 비율(%)입니다.',
+      'LD%': '인플레이 타구 중 라인드라이브 타구 비율(%)입니다.',
+      'FB%': '인플레이 타구 중 플라이볼(뜬공) 비율(%)입니다.',
+      'PU%': '인플레이 타구 중 내야 팝업(내야 뜬공) 비율(%)입니다.',
       'GB% / LD% / FB% / PU%': '인플레이 타구 중 땅볼(GB), 라인드라이브(LD), 플라이볼(FB), 내야 팝업(PU) 비율(%)입니다.',
+      '당겨치기%': '야수 위치 기준 잡아당긴 타구 비율(%)입니다 (우타자=좌측, 좌타자=우측 · 양타 제외).',
+      '중견%': '야수 위치 기준 중앙 방향 타구 비율(%)입니다 (양타 제외).',
+      '밀어치기%': '야수 위치 기준 밀어친 타구 비율(%)입니다 (우타자=우측, 좌타자=좌측 · 양타 제외).',
+      // f3 추가 지표 — 기본/상황/수비
+      '경기': '[f3] 2026 시즌 출전 경기 수입니다.',
+      '타석': '총 타석 수(Plate Appearances)입니다.',
+      '타수': '총 타수(At Bats)입니다. 타석에서 볼넷·사구·희생번트·희생플라이·타격방해를 제외한 수치입니다.',
+      '타율': '안타 ÷ 타수(AVG)입니다.',
+      '안타': '2026 시즌 총 안타 수(단타+2루타+3루타+홈런)입니다.',
+      '득점': '[f3] 타자가 주자로서 홈을 밟은 횟수(Runs)입니다.',
+      '타점': '[f3] 자신의 타격·볼넷 등으로 주자가 득점한 수(RBI)입니다.',
+      '득점권': '[f3] 주자가 2루 또는 3루(득점권)에 있을 때의 타율입니다.',
+      '2루타': '[f3] 2루타(Double) 개수입니다.',
+      '3루타': '[f3] 3루타(Triple) 개수입니다.',
+      '홈런': '홈런(Home Run) 개수입니다.',
+      '총루타': '[f3] 안타로 획득한 총 베이스 수(Total Bases = 단타 + 2×2루타 + 3×3루타 + 4×홈런)입니다.',
+      '삼진': '2026 시즌 삼진(SO) 횟수입니다.',
+      '볼넷': '[f3] 볼넷(BB, 고의사구 포함) 수입니다.',
+      '고의사구': '[f3] 고의사구(IBB) 수입니다.',
+      '사구': '[f3] 몸에 맞는 공(HBP) 수입니다.',
+      '희생번트': '[f3] 희생번트(SH) 성공 횟수입니다.',
+      '희생플라이': '[f3] 희생플라이(SF) 성공 횟수입니다.',
+      '병살타': '[f3] 타격으로 병살(GIDP)이 기록된 횟수입니다.',
+      '실책': '[f3] 수비 실책(Errors) 횟수입니다.',
+      '포일': '[f3] 포수의 포일(Passed Balls) 횟수입니다.',
+      'HR승패': '[f3] 해당 타자가 홈런을 친 경기의 팀 승-패-무 전적입니다.',
+      // f3 추가 지표 — 득점/생산력
+      'NOI': '[f3] New Offensive Index. (출루율 + 장타율÷3) × 1000으로, 출루율에 더 큰 비중을 둔 공격 지수입니다 (450 이상이면 상위권).',
+      'GPA': '[f3] Gross Production Average. (1.8 × 출루율 + 장타율) ÷ 4로, OPS의 출루율 과소평가를 보정하고 타율 스케일과 비슷하게 만든 지표입니다.',
+      'RC': '[f3] Runs Created(창출 득점). Bill James가 고안한 지표로 안타·볼넷·장타 등을 통해 팀에 창출한 누적 득점 추정치입니다.',
+      'RC27': '[f3] 27아웃(1경기 9이닝)당 창출 득점. 같은 타자가 1~9번에 모두 배치됐을 때 기대되는 경기당 득점입니다.',
+      'XR': '[f3] Extrapolated Runs(추정 득점). Jim Furtado가 회귀분석 가중치로 산출한 누적 득점 기여 지표입니다.',
+      'XR27': '[f3] 27아웃(1경기 9이닝)당 추정 득점. XR을 9이닝 기준으로 환산한 타자 득점력 지표입니다.',
+      'RCAA': '[f3] 리그 평균 타자 대비 RC로 얼마나 더 많은 득점을 창출했는지 나타내는 누적 초과 득점입니다 (0이 평균).',
+      'XR+': '[f3] 리그 평균 타자 대비 XR로 얼마나 더 많은 득점을 창출했는지 나타내는 누적 초과 득점입니다 (0이 평균).',
+      'RCWIN': '[f3] RCAA를 승리 단위로 환산한 RC 기반 팀 승리 기여도입니다 (약 9~10득점 ≈ 1승).',
+      'XRWIN': '[f3] XR+를 승리 단위로 환산한 XR 기반 팀 승리 기여도입니다.',
+      'TA': '[f3] Total Average. (총루타 + 볼넷 + 사구 + 도루) ÷ (타수 - 안타 + 도루실패 + 병살타)로 아웃 1개당 만들어낸 총 진루 수입니다.',
+      // f3 추가 지표 — 출루/선구안
+      'IsoD': '[f3] 순출루율(Isolated Discipline = OBP - AVG). 안타 이외(볼넷·사구 등)로 만들어낸 추가 출루율로 선구안을 나타냅니다.',
+      'BB/K': '[f3] 볼넷 ÷ 삼진 비율. 높을수록 삼진 대비 볼넷을 잘 골라내는 뛰어난 선구안을 의미합니다.',
+      'PA/BB': '[f3] 볼넷 1개를 얻는 데 걸리는 평균 타석 수입니다 (낮을수록 우수).',
+      'PA/K': '[f3] 삼진 1개를 당하는 데 걸리는 평균 타석 수입니다 (높을수록 우수).',
+      'SecA': '[f3] Secondary Average. (총루타 - 안타 + 볼넷 + 도루 - 도루실패) ÷ 타수로, 타율에 포함되지 않는 장타·볼넷·주루 가치를 합산한 지표입니다.',
+      'TTO%': '[f3] Three True Outcomes 비율(%). (홈런 + 볼넷 + 삼진) ÷ 타석으로 수비와 무관하게 끝나는 타석의 비중입니다.',
+      // f3 추가 지표 — 장타/파워
+      'AB/HR': '[f3] 홈런 1개를 치는 데 필요한 평균 타수입니다 (낮을수록 홈런 빈도가 높음).',
+      'PS': '[f3] Power-Speed Number. (2 × 홈런 × 도루) ÷ (홈런 + 도루)로 홈런과 도루의 조화 평균이며 호타준족 여부를 평가합니다.',
+      // f3 추가 지표 — 주루/내야안타
+      '도루': '[f3] 도루 성공(SB) 횟수입니다.',
+      '도루실패': '[f3] 도루 실패(CS) 횟수입니다.',
+      '도루성공률': '[f3] 도루 시도 대비 성공 비율(SB ÷ (SB + CS) × 100%)입니다.',
+      '내야안타': '[f3] 내야안타(IFH) 개수입니다.',
+      '내야안타율': '[f3] 전체 안타 중 내야안타가 차지하는 비율(IFH ÷ H × 100%)입니다.',
+      // 투수 구종별 Pitch Value
       'Grade': 'NPB BASEMENT의 구종 종합 등급입니다 (높을수록 위력적).',
       'xPV / xPV/100': '기대 구종 가치(Pitch Value) 및 100구당 기대 구종 가치입니다 (+일수록 우수).',
       'CSW%': '전체 투구 중 루킹 스트라이크 + 헛스윙 비율(%)입니다.',
@@ -1832,13 +1891,142 @@
       'xPV/100': '100구당 기대 구종 가치입니다. 투구 수가 달라도 구종 자체의 위력·효율성을 비교할 수 있습니다 (+일수록 우수).',
       'SwStr%': '전체 투구 대비 헛스윙 비율(%)입니다.',
       'Whiff%': '타자의 스윙 대비 헛스윙 비율(%)입니다.',
-      'GB%': '인플레이 타구 중 땅볼 비율(%)입니다.',
-      'LD%': '인플레이 타구 중 라인드라이브 타구 비율(%)입니다.',
-      'FB%': '인플레이 타구 중 플라이볼(뜬공) 비율(%)입니다.',
-      'PU%': '인플레이 타구 중 내야 팝업 비율(%)입니다.',
       'xwOBAcon': '인플레이 피타구(Contact)의 타구 질 기반 기대 wOBA입니다 (투수는 낮을수록 우수).',
       'wOBAcon': '인플레이 피타구(Contact)의 실제 결과 wOBA입니다 (투수는 낮을수록 우수).'
     };
+
+    const BATTER_SABER_CATS = [
+      { id: 'summary', label: '핵심 요약' },
+      { id: 'runs', label: '득점 · 생산력' },
+      { id: 'obp', label: '출루 · 선구안' },
+      { id: 'power', label: '장타 · 파워' },
+      { id: 'speed', label: '주루 · 내야안타' },
+      { id: 'batted', label: '타구 · 인플레이' },
+      { id: 'situational', label: '기본 · 상황 · 수비' }
+    ];
+
+    let _batterLgAvgCache = null;
+    function getBatterLgAvg() {
+      if (_batterLgAvgCache) return _batterLgAvgCache;
+      const sum = (fn) => {
+        let s = 0;
+        for (const b of batters) { const v = fn(b); if (v != null && Number.isFinite(v)) s += v; }
+        return s;
+      };
+      const mean = (fn) => {
+        let s = 0, c = 0;
+        for (const b of batters) { const v = fn(b); if (v != null && Number.isFinite(v)) { s += v; c++; } }
+        return c > 0 ? s / c : null;
+      };
+      const wMean = (vFn, wFn) => {
+        let num = 0, den = 0;
+        for (const b of batters) {
+          const v = vFn(b), w = wFn(b);
+          if (v != null && Number.isFinite(v) && w != null && Number.isFinite(w) && w > 0) {
+            num += v * w; den += w;
+          }
+        }
+        return den > 0 ? num / den : null;
+      };
+      const totPA = sum(b => b.f3?.pa ?? b.pa);
+      const totAB = sum(b => b.f3?.ab ?? b.ab);
+      const totH = sum(b => b.f3?.h ?? b.h);
+      const totTB = sum(b => b.f3?.tb);
+      const totHR = sum(b => b.f3?.hr ?? b.hr);
+      const totBB = sum(b => b.f3?.bb);
+      const totK = sum(b => b.f3?.so ?? b.so);
+      const totSB = sum(b => b.f3?.sb);
+      const totCS = sum(b => b.f3?.cs);
+      const totIFH = sum(b => b.f3?.ifh);
+      const totHBP = sum(b => b.f3?.hbp);
+      const totSF = sum(b => b.f3?.sf);
+      const lgAvg = totAB > 0 ? totH / totAB : null;
+      const lgObpDen = totAB + totBB + totHBP + totSF;
+      const lgObp = lgObpDen > 0 ? (totH + totBB + totHBP) / lgObpDen : null;
+      const lgSlg = totAB > 0 ? totTB / totAB : null;
+      const lgOps = (lgObp != null && lgSlg != null) ? (lgObp + lgSlg) : null;
+      const lgIso = (lgSlg != null && lgAvg != null) ? (lgSlg - lgAvg) : null;
+      const lgIsoD = (lgObp != null && lgAvg != null) ? (lgObp - lgAvg) : null;
+      // Batted ball direction (exclude switch hitters)
+      let dirPull = 0, dirCent = 0, dirOppo = 0, dirTot = 0;
+      for (const b of batters) {
+        if (b.bats === 'S' || b.batsKo === '양타') continue;
+        const l = b.l || 0, c = b.c || 0, r = b.r || 0;
+        const t = l + c + r;
+        if (t <= 0) continue;
+        if (b.bats === 'R' || b.batsKo === '우타') { dirPull += l; dirOppo += r; }
+        else if (b.bats === 'L' || b.batsKo === '좌타') { dirPull += r; dirOppo += l; }
+        else continue;
+        dirCent += c; dirTot += t;
+      }
+      _batterLgAvgCache = {
+        g: mean(b => b.f3?.g),
+        pa: mean(b => b.f3?.pa ?? b.pa),
+        ab: mean(b => b.f3?.ab ?? b.ab),
+        h: mean(b => b.f3?.h ?? b.h),
+        runs: mean(b => b.f3?.runs),
+        rbi: mean(b => b.f3?.rbi),
+        d2b: mean(b => b.f3?.d2b),
+        d3b: mean(b => b.f3?.d3b),
+        hr: mean(b => b.f3?.hr ?? b.hr),
+        tb: mean(b => b.f3?.tb),
+        so: mean(b => b.f3?.so ?? b.so),
+        bb: mean(b => b.f3?.bb),
+        ibb: mean(b => b.f3?.ibb),
+        hbp: mean(b => b.f3?.hbp),
+        sh: mean(b => b.f3?.sh),
+        sf: mean(b => b.f3?.sf),
+        gidp: mean(b => b.f3?.gidp),
+        err: mean(b => b.f3?.err),
+        pb: mean(b => b.f3?.pb),
+        sb: mean(b => b.f3?.sb),
+        cs: mean(b => b.f3?.cs),
+        ifh: mean(b => b.f3?.ifh),
+        war: mean(b => b.saber26?.war),
+        wraa: mean(b => b.saber26?.wraa),
+        wrc_plus: 100,
+        woba: wMean(b => b.saber26?.woba, b => b.saber26?.pa),
+        avg: lgAvg,
+        obp: lgObp,
+        slg: lgSlg,
+        ops: lgOps,
+        iso: lgIso,
+        isod: lgIsoD,
+        risp: wMean(b => b.f3?.risp, b => b.f3?.ab),
+        noi: wMean(b => b.f3?.noi, b => b.f3?.pa),
+        gpa: wMean(b => b.f3?.gpa, b => b.f3?.pa),
+        rc: mean(b => b.f3?.rc),
+        rc27: wMean(b => b.f3?.rc27, b => b.f3?.pa),
+        xr: mean(b => b.f3?.xr),
+        xr27: wMean(b => b.f3?.xr27, b => b.f3?.pa),
+        rcaa: mean(b => b.f3?.rcaa),
+        xr_plus: mean(b => b.f3?.xr_plus),
+        rcwin: mean(b => b.f3?.rcwin),
+        xrwin: mean(b => b.f3?.xrwin),
+        ta: wMean(b => b.f3?.ta, b => b.f3?.ab),
+        bb_pct: wMean(b => b.saber26?.bb_pct, b => b.saber26?.pa),
+        k_pct: wMean(b => b.saber26?.k_pct, b => b.saber26?.pa),
+        bb_k: totK > 0 ? totBB / totK : null,
+        pa_bb: totBB > 0 ? totPA / totBB : null,
+        pa_k: totK > 0 ? totPA / totK : null,
+        seca: wMean(b => b.f3?.seca, b => b.f3?.ab),
+        tto_pct: wMean(b => b.f3?.tto_pct, b => b.f3?.pa),
+        ab_hr: totHR > 0 ? totAB / totHR : null,
+        hr_fb_pct: wMean(b => b.saber26?.hr_fb_pct, b => b.saber26?.pa),
+        ps: mean(b => b.f3?.ps),
+        sb_pct: (totSB + totCS) > 0 ? (totSB / (totSB + totCS)) * 100 : null,
+        ifh_pct: totH > 0 ? (totIFH / totH) * 100 : null,
+        babip: wMean(b => b.saber26?.babip ?? b.f3?.babip, b => b.saber26?.pa ?? b.f3?.pa),
+        gb_pct: wMean(b => b.saber26?.gb_pct, b => b.saber26?.pa),
+        ld_pct: wMean(b => b.saber26?.ld_pct, b => b.saber26?.pa),
+        fb_pct: wMean(b => b.saber26?.fb_pct, b => b.saber26?.pa),
+        pu_pct: wMean(b => b.saber26?.pu_pct, b => b.saber26?.pa),
+        pull_p: dirTot > 0 ? (dirPull / dirTot) * 100 : null,
+        cent_p: dirTot > 0 ? (dirCent / dirTot) * 100 : null,
+        oppo_p: dirTot > 0 ? (dirOppo / dirTot) * 100 : null,
+      };
+      return _batterLgAvgCache;
+    }
 
     function initSaberFilters() {
       const sel = document.getElementById('saberTeamFilter');
@@ -1894,8 +2082,7 @@
     function renderSaberTab() {
       initSaberFilters();
       const isP = state.saberMode === 'pitcher';
-      document.getElementById('sbDetailTermCloseBtn').addEventListener('click', () => { document.getElementById('sbDetailExplainBox').classList.add('hidden'); });
-    document.getElementById('saberModePitcherBtn').className = isP
+      document.getElementById('saberModePitcherBtn').className = isP
         ? 'px-2.5 py-1.5 rounded-md text-xs font-bold bg-white text-indigo-700 shadow-sm'
         : 'px-2.5 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900';
       document.getElementById('saberModeBatterBtn').className = !isP
@@ -2006,10 +2193,32 @@
       const homeLink = document.getElementById('sbProfilerHomeLink');
       homeLink.href = isP ? 'https://npbbasement.com/pitching' : 'https://npbbasement.com/batting';
       homeLink.textContent = 'NPB BASEMENT ↗';
+      const f3Link = document.getElementById('sbF3Link');
+
+      const unifiedTitle = document.getElementById('sbUnifiedSectionTitle');
+      unifiedTitle.textContent = isP
+        ? '1. 통합 스탯 (베이직 + 구종별 Pitch Value · 2026)'
+        : '1. 통합 스탯 (2026 세이버 + f3 분류별 지표)';
+
+      const catTabsEl = document.getElementById('sbBatterCatTabs');
+      const pitchDetailWrap = document.getElementById('sbPitchDetailWrap');
+      const basicGrid = document.getElementById('sbBasicGrid');
+      const basicEmpty = document.getElementById('sbBasicEmpty');
+      const termBox = document.getElementById('sbTermExplainBox');
+      const hmTitle = document.getElementById('sbHeatmapTitle');
+      const hmEmpty = document.getElementById('sbHeatmapEmpty');
+      const hmWrap = document.getElementById('sbHeatmapWrap');
+      const hmImg = document.getElementById('sbHeatmapImg');
+      const hmLegend = document.getElementById('sbHeatmapLegend');
+      const hmGrid = document.getElementById('sbHeatmapGrid');
+      const hmSingleWrap = document.getElementById('sbHeatmapSingleWrap');
+
+      termBox.classList.add('hidden');
 
       const item = isP
         ? (state.selectedSaberPitcherIdx !== null ? pitchers[state.selectedSaberPitcherIdx] : null)
         : (state.selectedSaberBatterIdx !== null ? batters[state.selectedSaberBatterIdx] : null);
+
       if (!item) {
         document.getElementById('sbNameKo').textContent = '선수를 선택하세요';
         document.getElementById('sbNameJa').textContent = '';
@@ -2017,23 +2226,26 @@
         document.getElementById('sbRoleBadge').textContent = '-';
         document.getElementById('sbHandBadge').textContent = '-';
         document.getElementById('sbIpPaBadge').textContent = '-';
-        document.getElementById('sbBasicGrid').innerHTML = '';
-        document.getElementById('sbBasicGrid').classList.add('hidden');
-        document.getElementById('sbBasicEmpty').textContent = '선수를 선택하면 2026 베이직 스탯이 표시됩니다.';
-        document.getElementById('sbBasicEmpty').classList.remove('hidden');
-        document.getElementById('sbTermExplainBox').classList.add('hidden');
-        document.getElementById('sbDetailSectionTitle').textContent = isP ? '2. 세부 스탯 (2026 구종별 Pitch Value)' : '2. 세부 스탯 (타구 유형 비율 · 2026)';
+        f3Link.classList.add('hidden');
+        catTabsEl.classList.add('hidden');
+        catTabsEl.innerHTML = '';
+        basicGrid.innerHTML = '';
+        basicGrid.classList.add('hidden');
+        basicEmpty.textContent = '선수를 선택하면 2026 통합 스탯이 표시됩니다.';
+        basicEmpty.classList.remove('hidden');
+        pitchDetailWrap.classList.add('hidden');
         document.getElementById('sbDetailTableHead').innerHTML = '';
         document.getElementById('sbDetailTableBody').innerHTML = '';
         document.getElementById('sbDetailTableWrap').classList.add('hidden');
-        document.getElementById('sbDetailEmpty').textContent = '선수를 선택하면 2026 세부 스탯이 표시됩니다.';
-        document.getElementById('sbDetailEmpty').classList.remove('hidden');
-        document.getElementById('sbDetailExplainBox').classList.add('hidden');
-        document.getElementById('sbHeatmapWrap').classList.add('hidden');
-        document.getElementById('sbHeatmapImg').removeAttribute('src');
-        document.getElementById('sbHeatmapLegend').innerHTML = '';
-        document.getElementById('sbHeatmapGrid').innerHTML = '';
-        document.getElementById('sbHeatmapGrid').classList.add('hidden');
+        document.getElementById('sbDetailEmpty').classList.add('hidden');
+        hmTitle.textContent = '2. 히트맵 (Profiler - Detail)';
+        hmEmpty.textContent = '선수를 선택하면 구종별·구종군별 히트맵이 표시됩니다.';
+        hmEmpty.classList.remove('hidden');
+        hmWrap.classList.add('hidden');
+        hmImg.removeAttribute('src');
+        hmLegend.innerHTML = '';
+        hmGrid.innerHTML = '';
+        hmGrid.classList.add('hidden');
         return;
       }
 
@@ -2042,183 +2254,136 @@
       document.getElementById('sbTeamBadge').textContent = `${item.ko_team} (${item.leg})`;
       document.getElementById('sbRoleBadge').textContent = isP ? (item.role || '계투') : (item.pos || '-');
       document.getElementById('sbHandBadge').textContent = isP ? item.throwsKo : (item.batsKo || '-');
+      if (!isP && item.nf3_url) {
+        f3Link.href = item.nf3_url;
+        f3Link.classList.remove('hidden');
+      } else {
+        f3Link.classList.add('hidden');
+      }
 
       const s26 = item.saber26;
+      const f3 = item.f3 || {};
       const ipPaEl = document.getElementById('sbIpPaBadge');
-      const basicGrid = document.getElementById('sbBasicGrid');
-      const basicEmpty = document.getElementById('sbBasicEmpty');
-      const termBox = document.getElementById('sbTermExplainBox');
-      termBox.classList.add('hidden');
+      const fmtN = (v, d = 2, suffix = '') => {
+        if (v == null || !Number.isFinite(v)) return '-';
+        const c = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v;
+        return c.toFixed(d) + suffix;
+      };
+      const fmtAvg3 = (v) => {
+        if (v == null || !Number.isFinite(v)) return '-';
+        const s = v.toFixed(3);
+        return (Math.abs(v) < 1 && v >= 0) ? s.replace(/^0/, '') : s;
+      };
+      const fmtInt = (v) => (v != null && Number.isFinite(v)) ? String(Math.round(v)) : '-';
 
-      if (s26) {
-        const fmtN = (v, d = 2, suffix = '') => { if (v == null || !Number.isFinite(v)) return '-'; const c = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v; return c.toFixed(d) + suffix; };
-        const fmtAvg3 = (v) => (v != null && Number.isFinite(v)) ? v.toFixed(3).replace(/^0/, '') : '-';
-        const calcLgAvg = (arr, field, wField) => {
-          let num = 0, den = 0;
-          for (const x of arr) {
-            const s = x.saber26;
-            if (!s || s[field] == null || !Number.isFinite(s[field])) continue;
-            const w = wField ? (s[wField] || 0) : 1;
-            if (w <= 0) continue;
-            num += s[field] * w;
-            den += w;
-          }
-          return den > 0 ? num / den : null;
-        };
-        let metrics = [];
-        if (isP) {
-          ipPaEl.textContent = s26.ip != null ? `2026 투구이닝 ${s26.ip.toFixed(1)} IP · TBF ${s26.tbf ?? '-'}` : '2026시즌';
-          metrics = [
-            { label: 'WAR', val: fmtN(s26.war, 1), avg: fmtN(calcLgAvg(pitchers, 'war', null), 1), accent: true, key: 'WAR' },
-            { label: 'RSAA', val: fmtN(s26.rsaa, 1), avg: fmtN(calcLgAvg(pitchers, 'rsaa', null), 1), key: 'RSAA' },
-            { label: 'FIP', val: fmtN(s26.fip, 2), avg: fmtN(calcLgAvg(pitchers, 'fip', 'ip'), 2), key: 'FIP' },
-            { label: 'xFIP', val: fmtN(s26.xfip, 2), avg: fmtN(calcLgAvg(pitchers, 'xfip', 'ip'), 2), key: 'xFIP' },
-            { label: 'tRA', val: fmtN(s26.tra, 2), avg: fmtN(calcLgAvg(pitchers, 'tra', 'ip'), 2), key: 'tRA' },
-            { label: 'kwERA', val: fmtN(s26.kwera, 2), avg: fmtN(calcLgAvg(pitchers, 'kwera', 'ip'), 2), key: 'kwERA' },
-            { label: 'SIERA', val: fmtN(s26.siera, 2), avg: fmtN(calcLgAvg(pitchers, 'siera', 'ip'), 2), key: 'SIERA' },
-            { label: 'K-BB%', val: fmtN(s26.k_bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_bb_pct', 'ip'), 1, '%'), key: 'K-BB%' },
-            { label: 'K%', val: fmtN(s26.k_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_pct', 'ip'), 1, '%'), key: 'K%' },
-            { label: 'BB%', val: fmtN(s26.bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'bb_pct', 'ip'), 1, '%'), key: 'BB%' },
-            { label: 'FIP-', val: s26.fip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-' },
-            { label: 'xFIP-', val: s26.xfip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-' },
-            { label: 'tRA-', val: s26.tra_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-' },
-            { label: 'SIERA-', val: s26.siera_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-' },
-            { label: 'DER', val: fmtAvg3(s26.der), avg: fmtAvg3(calcLgAvg(pitchers, 'der', 'ip')), key: 'DER' },
-            { label: 'HR/FB%', val: fmtN(s26.hr_fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'hr_fb_pct', 'ip'), 1, '%'), key: 'HR/FB%' },
-            { label: 'GB%', val: fmtN(s26.gb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'gb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%' },
-            { label: 'LD%', val: fmtN(s26.ld_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'ld_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%' },
-            { label: 'FB%', val: fmtN(s26.fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'fb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%' },
-            { label: 'PU%', val: fmtN(s26.pu_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'pu_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%' }
-          ];
+      const showTermExplain = (term, avgText, descText, srcLabel) => {
+        document.getElementById('sbTermTitle').textContent = term;
+        const valEl = document.getElementById('sbTermValue');
+        if (avgText) {
+          valEl.textContent = avgText;
+          valEl.classList.remove('hidden');
         } else {
-          ipPaEl.textContent = s26.pa != null ? `2026 타석 ${s26.pa} PA` : '2026시즌';
-          metrics = [
-            { label: 'WAR', val: fmtN(s26.war, 1), avg: fmtN(calcLgAvg(batters, 'war', null), 1), accent: true, key: 'WAR' },
-            { label: 'wRC+', val: s26.wrc_plus ?? '-', avg: '100', accent: true, key: 'wRC+' },
-            { label: 'wRAA', val: fmtN(s26.wraa, 1), avg: fmtN(calcLgAvg(batters, 'wraa', null), 1), key: 'wRAA' },
-            { label: 'wOBA', val: fmtAvg3(s26.woba), avg: fmtAvg3(calcLgAvg(batters, 'woba', 'pa')), key: 'wOBA' },
-            { label: 'OPS', val: fmtAvg3(s26.ops), avg: fmtAvg3(calcLgAvg(batters, 'ops', 'pa')), key: 'OPS' },
-            { label: 'OBP', val: fmtAvg3(s26.obp), avg: fmtAvg3(calcLgAvg(batters, 'obp', 'pa')), key: 'OBP' },
-            { label: 'SLG', val: fmtAvg3(s26.slg), avg: fmtAvg3(calcLgAvg(batters, 'slg', 'pa')), key: 'SLG' },
-            { label: 'ISO', val: fmtAvg3(s26.iso), avg: fmtAvg3(calcLgAvg(batters, 'iso', 'pa')), key: 'ISO' },
-            { label: 'BABIP', val: fmtAvg3(s26.babip), avg: fmtAvg3(calcLgAvg(batters, 'babip', 'pa')), key: 'BABIP' },
-            { label: 'K%', val: fmtN(s26.k_pct, 1, '%'), avg: fmtN(calcLgAvg(batters, 'k_pct', 'pa'), 1, '%'), key: 'K%' },
-            { label: 'BB%', val: fmtN(s26.bb_pct, 1, '%'), avg: fmtN(calcLgAvg(batters, 'bb_pct', 'pa'), 1, '%'), key: 'BB%' },
-            { label: 'HR/FB%', val: fmtN(s26.hr_fb_pct, 1, '%'), avg: fmtN(calcLgAvg(batters, 'hr_fb_pct', 'pa'), 1, '%'), key: 'HR/FB%' }
-          ];
+          valEl.classList.add('hidden');
         }
+        const srcEl = document.getElementById('sbTermSource');
+        if (srcLabel) {
+          srcEl.textContent = srcLabel;
+          srcEl.classList.remove('hidden');
+        } else {
+          srcEl.classList.add('hidden');
+        }
+        document.getElementById('sbTermDesc').textContent = descText || '해당 지표에 대한 설명이 없습니다.';
+        termBox.classList.remove('hidden');
+      };
+
+      const renderCards = (metrics) => {
         basicGrid.innerHTML = metrics.map(m => {
-          const valCls = m.accent ? 'text-indigo-700' : 'text-slate-900';
-          return `<button type="button" data-term="${escapeHtml(m.label)}" data-key="${escapeHtml(m.key)}" data-avg="${escapeHtml(String(m.avg))}" class="text-left rounded-xl bg-slate-50 border border-slate-200/80 hover:border-indigo-400 hover:bg-indigo-50/40 px-2.5 py-2 transition cursor-pointer">
+          const isF3 = m.src === 'f3';
+          const cardCls = isF3
+            ? 'bg-emerald-50/35 border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50/70'
+            : 'bg-slate-50 border-slate-200/80 hover:border-indigo-400 hover:bg-indigo-50/40';
+          const valCls = m.accent ? 'text-indigo-700' : (isF3 ? 'text-emerald-900' : 'text-slate-900');
+          const qCls = isF3 ? 'text-emerald-500' : 'text-indigo-400';
+          const avgLine = m.avg && m.avg !== '-' ? `<div class="text-[9px] text-slate-400 tabular-nums mt-0.5 truncate">${escapeHtml(m.avgPrefix || '평균')} ${escapeHtml(String(m.avg))}</div>` : `<div class="text-[9px] text-transparent mt-0.5">-</div>`;
+          return `<button type="button" data-term="${escapeHtml(m.label)}" data-key="${escapeHtml(m.key)}" data-avg="${escapeHtml(String(m.avg || '-'))}" data-avg-prefix="${escapeHtml(m.avgPrefix || '리그 평균')}" data-src="${escapeHtml(m.src || '')}" class="text-left rounded-xl border ${cardCls} px-2.5 py-2 transition cursor-pointer">
             <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500 leading-tight">
-              <span>${m.label}</span>
-              <span class="text-indigo-400 font-bold">?</span>
+              <span class="truncate">${escapeHtml(m.label)}</span>
+              <span class="${qCls} font-bold shrink-0">?</span>
             </div>
-            <div class="text-xs sm:text-sm font-extrabold tabular-nums mt-0.5 whitespace-nowrap ${valCls}">${m.val}</div>
+            <div class="text-xs sm:text-sm font-extrabold tabular-nums mt-0.5 whitespace-nowrap ${valCls}">${escapeHtml(String(m.val))}</div>
+            ${avgLine}
           </button>`;
         }).join('');
         basicGrid.querySelectorAll('button[data-term]').forEach(btn => {
           btn.addEventListener('click', () => {
             const term = btn.dataset.term;
             const gKey = btn.dataset.key;
-            document.getElementById('sbTermTitle').textContent = term;
-            document.getElementById('sbTermValue').textContent = `2026 리그 평균: ${btn.dataset.avg}`;
-            document.getElementById('sbTermDesc').textContent = SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.';
-            termBox.classList.remove('hidden');
+            const avg = btn.dataset.avg;
+            const prefix = btn.dataset.avgPrefix || '리그 평균';
+            const src = btn.dataset.src === 'f3' ? 'f3' : (btn.dataset.src === 'saber' ? 'NPB BASEMENT' : '');
+            const avgText = (avg && avg !== '-') ? `2026 ${prefix}: ${avg}` : '';
+            const rawDesc = SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.';
+            showTermExplain(term, avgText, rawDesc.replace(/^\[f3\]\s*/, ''), src);
           });
         });
         basicGrid.classList.remove('hidden');
         basicEmpty.classList.add('hidden');
-      } else {
-        ipPaEl.textContent = '-';
-        basicGrid.innerHTML = '';
-        basicGrid.classList.add('hidden');
-        basicEmpty.classList.remove('hidden');
-      }
+      };
 
-      const hmWrap = document.getElementById('sbHeatmapWrap');
-      const hmImg = document.getElementById('sbHeatmapImg');
-      const hmLegend = document.getElementById('sbHeatmapLegend');
-      const hmGrid = document.getElementById('sbHeatmapGrid');
-      const hmSingleWrap = document.getElementById('sbHeatmapSingleWrap');
-      if (item.hm26_grid) {
-        document.getElementById('sbHeatmapTitle').textContent = isP
-          ? 'Profiler - Detail 구종별 히트맵 (개별 확대 보기)'
-          : 'Profiler - Detail 타자 구종군별 히트맵 (개별 확대 보기)';
-        hmLegend.innerHTML = '';
-        hmSingleWrap.classList.add('hidden');
-        hmImg.removeAttribute('src');
-        const batLabels = ['Fastball (패스트볼)', 'Breaking (변화구)', 'Offspeed (오프스피드)'];
-        const renderSec = (title, badgeCls, arr) => {
-          if (!arr || !arr.length) return '';
-          return `<div>
-            <div class="flex items-center gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeCls}">${title}</span>
-              <span class="text-[11px] text-slate-400">Pitcher's View · 클릭 시 확대</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              ${arr.map((src, i) => `
-                <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-sm hover:shadow-md transition flex flex-col items-center">
-                  ${!isP && batLabels[i] ? `<div class="text-xs font-bold text-slate-700 mb-1">${batLabels[i]}</div>` : ''}
-                  <img src="${src}" alt="히트맵 ${i+1}" class="hm-box-img w-full h-auto rounded cursor-zoom-in" />
-                </div>`).join('')}
-            </div>
-          </div>`;
-        };
-        const rTitle = isP ? '# Right (vs 우타자)' : '# Right (vs 우투수)';
-        const lTitle = isP ? '# Left (vs 좌타자)' : '# Left (vs 좌투수)';
-        hmGrid.innerHTML = renderSec(rTitle, 'bg-slate-900 text-white', item.hm26_grid.right)
-                         + renderSec(lTitle, 'bg-indigo-700 text-white', item.hm26_grid.left);
-        hmGrid.querySelectorAll('.hm-box-img').forEach(img => {
-          img.addEventListener('click', () => {
-            document.getElementById('hmZoomImg').src = img.src;
-            document.getElementById('hmZoomModal').classList.remove('hidden');
-          });
-        });
-        hmGrid.classList.remove('hidden');
-        hmWrap.classList.remove('hidden');
-      } else if (item.hm26) {
-        hmGrid.innerHTML = '';
-        hmGrid.classList.add('hidden');
-        hmSingleWrap.classList.remove('hidden');
-        const PITCH_NAMES = {
-          FF: '포심 (4-Seam)', SI: '싱커 (Sinker)', FC: '커터 (Cutter)',
-          SL: '슬라이더 (Slider)', ST: '스위퍼 (Sweeper)', SV: '슬러브 (Slurve)',
-          CU: '커브 (Curveball)', KC: '너클커브 (Knuckle Curve)',
-          CH: '체인지업 (Changeup)', FS: '스플리터 (Splitter)', KN: '너클볼 (Knuckleball)'
-        };
-        document.getElementById('sbHeatmapTitle').textContent = 'Profiler - Detail 히트맵 (상단: # Right / 하단: # Left)';
-        if (isP) {
-          const pv = (item.pv26 || []).slice().sort((a, b) => (b.pitches || 0) - (a.pitches || 0));
-          const handBadges = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">상단: # Right (우타)</span><span class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">하단: # Left (좌타)</span>';
-          const pitchBadges = pv.map((r, i) => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900 font-semibold">${i + 1}. ${escapeHtml(PITCH_NAMES[r.type] || r.type)} <span class="text-indigo-500">(${r.pitches ?? '-'}구)</span></span>`).join('');
-          hmLegend.innerHTML = handBadges + pitchBadges;
-        } else {
-          hmLegend.innerHTML = `
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">상단: # Right (우투)</span>
-            <span class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">하단: # Left (좌투)</span>
-            <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">1열: Fastball (패스트볼)</span>
-            <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-900 font-bold">2열: Breaking (변화구)</span>
-            <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-bold">3열: Offspeed (오프스피드)</span>`;
-        }
-        hmImg.src = item.hm26;
-        hmWrap.classList.remove('hidden');
-      } else {
-        hmWrap.classList.add('hidden');
-        hmImg.removeAttribute('src');
-        hmLegend.innerHTML = '';
-      }
-
-      // Section 2: Pitch Value 2026 (for pitchers)
-      const detailTitle = document.getElementById('sbDetailSectionTitle');
-      const detailTableWrap = document.getElementById('sbDetailTableWrap');
-      const detailEmpty = document.getElementById('sbDetailEmpty');
-      const detailExplainBox = document.getElementById('sbDetailExplainBox');
-      detailExplainBox.classList.add('hidden');
-      const thBtn = (label, key, align = 'right') => `<th data-detail-term="${escapeHtml(label)}" data-detail-key="${escapeHtml(key)}" class="px-1.5 sm:px-2 py-1 text-${align} cursor-pointer hover:bg-indigo-50 hover:text-indigo-700 transition select-none" title="클릭하여 설명 보기">${escapeHtml(label)} <span class="text-indigo-400 font-bold">?</span></th>`;
       if (isP) {
-        detailTitle.textContent = '2. 세부 스탯 (2026 구종별 Pitch Value)';
+        catTabsEl.classList.add('hidden');
+        catTabsEl.innerHTML = '';
+        if (s26) {
+          ipPaEl.textContent = s26.ip != null ? `2026 투구이닝 ${s26.ip.toFixed(1)} IP · TBF ${s26.tbf ?? '-'}` : '2026시즌';
+          const calcLgAvg = (arr, field, wField) => {
+            let num = 0, den = 0;
+            for (const x of arr) {
+              const s = x.saber26;
+              if (!s || s[field] == null || !Number.isFinite(s[field])) continue;
+              const w = wField ? (s[wField] || 0) : 1;
+              if (w <= 0) continue;
+              num += s[field] * w;
+              den += w;
+            }
+            return den > 0 ? num / den : null;
+          };
+          const metrics = [
+            { label: 'WAR', val: fmtN(s26.war, 1), avg: fmtN(calcLgAvg(pitchers, 'war', null), 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'RSAA', val: fmtN(s26.rsaa, 1), avg: fmtN(calcLgAvg(pitchers, 'rsaa', null), 1), avgPrefix: '1인 평균', key: 'RSAA', src: 'saber' },
+            { label: 'FIP', val: fmtN(s26.fip, 2), avg: fmtN(calcLgAvg(pitchers, 'fip', 'ip'), 2), key: 'FIP', src: 'saber' },
+            { label: 'xFIP', val: fmtN(s26.xfip, 2), avg: fmtN(calcLgAvg(pitchers, 'xfip', 'ip'), 2), key: 'xFIP', src: 'saber' },
+            { label: 'tRA', val: fmtN(s26.tra, 2), avg: fmtN(calcLgAvg(pitchers, 'tra', 'ip'), 2), key: 'tRA', src: 'saber' },
+            { label: 'kwERA', val: fmtN(s26.kwera, 2), avg: fmtN(calcLgAvg(pitchers, 'kwera', 'ip'), 2), key: 'kwERA', src: 'saber' },
+            { label: 'SIERA', val: fmtN(s26.siera, 2), avg: fmtN(calcLgAvg(pitchers, 'siera', 'ip'), 2), key: 'SIERA', src: 'saber' },
+            { label: 'K-BB%', val: fmtN(s26.k_bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_bb_pct', 'ip'), 1, '%'), key: 'K-BB%', src: 'saber' },
+            { label: 'K%', val: fmtN(s26.k_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'k_pct', 'ip'), 1, '%'), key: 'K%', src: 'saber' },
+            { label: 'BB%', val: fmtN(s26.bb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'bb_pct', 'ip'), 1, '%'), key: 'BB%', src: 'saber' },
+            { label: 'FIP-', val: s26.fip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'xFIP-', val: s26.xfip_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'tRA-', val: s26.tra_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'SIERA-', val: s26.siera_minus ?? '-', avg: '100', key: 'FIP- / tRA- / SIERA-', src: 'saber' },
+            { label: 'DER', val: fmtAvg3(s26.der), avg: fmtAvg3(calcLgAvg(pitchers, 'der', 'ip')), key: 'DER', src: 'saber' },
+            { label: 'HR/FB%', val: fmtN(s26.hr_fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'hr_fb_pct', 'ip'), 1, '%'), key: 'HR/FB%', src: 'saber' },
+            { label: 'GB%', val: fmtN(s26.gb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'gb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'LD%', val: fmtN(s26.ld_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'ld_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'FB%', val: fmtN(s26.fb_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'fb_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' },
+            { label: 'PU%', val: fmtN(s26.pu_pct, 1, '%'), avg: fmtN(calcLgAvg(pitchers, 'pu_pct', 'ip'), 1, '%'), key: 'GB% / LD% / FB% / PU%', src: 'saber' }
+          ];
+          renderCards(metrics);
+        } else {
+          ipPaEl.textContent = '-';
+          basicGrid.innerHTML = '';
+          basicGrid.classList.add('hidden');
+          basicEmpty.textContent = '2026 세이버 Basic Stats 데이터가 없는 투수입니다.';
+          basicEmpty.classList.remove('hidden');
+        }
+
+        // Pitcher Pitch Value inside Card 1
+        pitchDetailWrap.classList.remove('hidden');
+        const detailTableWrap = document.getElementById('sbDetailTableWrap');
+        const detailEmpty = document.getElementById('sbDetailEmpty');
         const pvRows = item.pv26 || [];
+        const thBtn = (label, key, align = 'right') => `<th data-detail-term="${escapeHtml(label)}" data-detail-key="${escapeHtml(key)}" class="px-1.5 sm:px-2 py-1 text-${align} cursor-pointer hover:bg-indigo-50 hover:text-indigo-700 transition select-none" title="클릭하여 설명 보기">${escapeHtml(label)} <span class="text-indigo-400 font-bold">?</span></th>`;
         if (pvRows.length > 0) {
           document.getElementById('sbDetailTableHead').innerHTML = `<tr>
             ${thBtn('구종', '구종', 'left')}
@@ -2260,48 +2425,239 @@
           }).join('');
           detailTableWrap.classList.remove('hidden');
           detailEmpty.classList.add('hidden');
+          document.querySelectorAll('#sbDetailTableHead th[data-detail-term]').forEach(th => {
+            th.addEventListener('click', () => {
+              const term = th.dataset.detailTerm;
+              const gKey = th.dataset.detailKey;
+              showTermExplain(term, '', SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.', 'NPB BASEMENT');
+            });
+          });
         } else {
           detailTableWrap.classList.add('hidden');
           detailEmpty.textContent = '2026 구종별 Pitch Value 데이터가 없는 투수입니다.';
           detailEmpty.classList.remove('hidden');
         }
       } else {
-        detailTitle.textContent = '2. 세부 스탯 (타구 유형 비율 · 2026)';
-        if (s26) {
-          document.getElementById('sbDetailTableHead').innerHTML = `<tr>
-            <th class="px-1.5 sm:px-2 py-1">구분</th>
-            ${thBtn('땅볼 (GB%)', 'GB%')}
-            ${thBtn('라인드라이브 (LD%)', 'LD%')}
-            ${thBtn('플라이볼 (FB%)', 'FB%')}
-            ${thBtn('내야팝업 (PU%)', 'PU%')}
-            ${thBtn('HR/FB%', 'HR/FB%')}
-          </tr>`;
-          const fp = v => v != null && Number.isFinite(v) ? v.toFixed(1) + '%' : '-';
-          document.getElementById('sbDetailTableBody').innerHTML = `<tr class="hover:bg-slate-50">
-            <td class="px-1.5 sm:px-2 py-0.5 font-bold text-slate-900">2026 인플레이 타구</td>
-            <td class="px-1.5 sm:px-2 py-0.5 text-right font-semibold">${fp(s26.gb_pct)}</td>
-            <td class="px-1.5 sm:px-2 py-0.5 text-right font-semibold">${fp(s26.ld_pct)}</td>
-            <td class="px-1.5 sm:px-2 py-0.5 text-right font-semibold">${fp(s26.fb_pct)}</td>
-            <td class="px-1.5 sm:px-2 py-0.5 text-right font-semibold">${fp(s26.pu_pct)}</td>
-            <td class="px-1.5 sm:px-2 py-0.5 text-right font-semibold text-indigo-700">${fp(s26.hr_fb_pct)}</td>
-          </tr>`;
-          detailTableWrap.classList.remove('hidden');
-          detailEmpty.classList.add('hidden');
+        // BATTER: unified categorized stats inside Card 1
+        pitchDetailWrap.classList.add('hidden');
+        const paVal = f3.pa ?? s26?.pa ?? item.pa;
+        const gVal = f3.g;
+        ipPaEl.textContent = paVal != null
+          ? `2026 ${gVal != null ? gVal + '경기 · ' : ''}${paVal} 타석`
+          : '2026시즌';
+
+        const activeCat = state.saberBatterCat || 'summary';
+        catTabsEl.innerHTML = BATTER_SABER_CATS.map(c => `
+          <button type="button" data-bcat="${c.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${activeCat === c.id ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${c.label}</button>
+        `).join('');
+        catTabsEl.classList.remove('hidden');
+        catTabsEl.querySelectorAll('button[data-bcat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.saberBatterCat = btn.dataset.bcat;
+            renderSaberDetail();
+          });
+        });
+
+        const lg = getBatterLgAvg();
+        const isSwitch = item.bats === 'S' || item.batsKo === '양타';
+        const dTot = (item.l || 0) + (item.c || 0) + (item.r || 0);
+        let pullP = null, centP = null, oppoP = null;
+        if (!isSwitch && dTot > 0) {
+          if (item.bats === 'R' || item.batsKo === '우타') {
+            pullP = (item.l / dTot) * 100; oppoP = (item.r / dTot) * 100;
+          } else if (item.bats === 'L' || item.batsKo === '좌타') {
+            pullP = (item.r / dTot) * 100; oppoP = (item.l / dTot) * 100;
+          }
+          centP = (item.c / dTot) * 100;
+        }
+
+        const catMetricsMap = {
+          summary: [
+            { label: '경기', val: fmtInt(f3.g), avg: fmtN(lg.g, 1), avgPrefix: '1인 평균', key: '경기', src: 'f3' },
+            { label: '타석', val: fmtInt(paVal), avg: fmtN(lg.pa, 1), avgPrefix: '1인 평균', key: '타석', src: 'saber' },
+            { label: '타율', val: fmtAvg3(f3.avg ?? item.avg), avg: fmtAvg3(lg.avg), key: '타율', src: 'saber' },
+            { label: 'OPS', val: fmtAvg3(s26?.ops ?? f3.ops), avg: fmtAvg3(lg.ops), key: 'OPS', src: 'saber' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: fmtN(lg.war, 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'wRC+', val: s26?.wrc_plus ?? '-', avg: '100', accent: true, key: 'wRC+', src: 'saber' },
+            { label: 'RC', val: fmtN(f3.rc, 2), avg: fmtN(lg.rc, 2), avgPrefix: '1인 평균', key: 'RC', src: 'f3' },
+            { label: 'XR', val: fmtN(f3.xr, 2), avg: fmtN(lg.xr, 2), avgPrefix: '1인 평균', key: 'XR', src: 'f3' },
+            { label: 'NOI', val: fmtN(f3.noi, 1), avg: fmtN(lg.noi, 1), key: 'NOI', src: 'f3' },
+            { label: 'GPA', val: fmtAvg3(f3.gpa), avg: fmtAvg3(lg.gpa), key: 'GPA', src: 'f3' },
+            { label: 'IsoD', val: fmtAvg3(f3.isod), avg: fmtAvg3(lg.isod), key: 'IsoD', src: 'f3' },
+            { label: 'BB/K', val: fmtN(f3.bb_k, 2), avg: fmtN(lg.bb_k, 2), key: 'BB/K', src: 'f3' },
+            { label: '득점권', val: fmtAvg3(f3.risp), avg: fmtAvg3(lg.risp), key: '득점권', src: 'f3' },
+            { label: '도루', val: fmtInt(f3.sb), avg: fmtN(lg.sb, 1), avgPrefix: '1인 평균', key: '도루', src: 'f3' }
+          ],
+          runs: [
+            { label: '득점', val: fmtInt(f3.runs), avg: fmtN(lg.runs, 1), avgPrefix: '1인 평균', key: '득점', src: 'f3' },
+            { label: '타점', val: fmtInt(f3.rbi), avg: fmtN(lg.rbi, 1), avgPrefix: '1인 평균', key: '타점', src: 'f3' },
+            { label: 'WAR', val: fmtN(s26?.war, 1), avg: fmtN(lg.war, 1), avgPrefix: '1인 평균', accent: true, key: 'WAR', src: 'saber' },
+            { label: 'wRC+', val: s26?.wrc_plus ?? '-', avg: '100', accent: true, key: 'wRC+', src: 'saber' },
+            { label: 'wRAA', val: fmtN(s26?.wraa, 1), avg: fmtN(lg.wraa, 1), avgPrefix: '1인 평균', key: 'wRAA', src: 'saber' },
+            { label: 'wOBA', val: fmtAvg3(s26?.woba), avg: fmtAvg3(lg.woba), key: 'wOBA', src: 'saber' },
+            { label: 'OPS', val: fmtAvg3(s26?.ops ?? f3.ops), avg: fmtAvg3(lg.ops), key: 'OPS', src: 'saber' },
+            { label: 'NOI', val: fmtN(f3.noi, 1), avg: fmtN(lg.noi, 1), key: 'NOI', src: 'f3' },
+            { label: 'GPA', val: fmtAvg3(f3.gpa), avg: fmtAvg3(lg.gpa), key: 'GPA', src: 'f3' },
+            { label: 'RC', val: fmtN(f3.rc, 2), avg: fmtN(lg.rc, 2), avgPrefix: '1인 평균', key: 'RC', src: 'f3' },
+            { label: 'RC27', val: fmtN(f3.rc27, 2), avg: fmtN(lg.rc27, 2), key: 'RC27', src: 'f3' },
+            { label: 'XR', val: fmtN(f3.xr, 2), avg: fmtN(lg.xr, 2), avgPrefix: '1인 평균', key: 'XR', src: 'f3' },
+            { label: 'XR27', val: fmtN(f3.xr27, 2), avg: fmtN(lg.xr27, 2), key: 'XR27', src: 'f3' },
+            { label: 'RCAA', val: fmtN(f3.rcaa, 2), avg: fmtN(lg.rcaa, 2), avgPrefix: '1인 평균', key: 'RCAA', src: 'f3' },
+            { label: 'XR+', val: fmtN(f3.xr_plus, 2), avg: fmtN(lg.xr_plus, 2), avgPrefix: '1인 평균', key: 'XR+', src: 'f3' },
+            { label: 'RCWIN', val: fmtN(f3.rcwin, 2), avg: fmtN(lg.rcwin, 2), avgPrefix: '1인 평균', key: 'RCWIN', src: 'f3' },
+            { label: 'XRWIN', val: fmtN(f3.xrwin, 2), avg: fmtN(lg.xrwin, 2), avgPrefix: '1인 평균', key: 'XRWIN', src: 'f3' },
+            { label: 'TA', val: fmtAvg3(f3.ta), avg: fmtAvg3(lg.ta), key: 'TA', src: 'f3' }
+          ],
+          obp: [
+            { label: '타율', val: fmtAvg3(f3.avg ?? item.avg), avg: fmtAvg3(lg.avg), key: '타율', src: 'saber' },
+            { label: 'OBP', val: fmtAvg3(s26?.obp ?? f3.obp), avg: fmtAvg3(lg.obp), accent: true, key: 'OBP', src: 'saber' },
+            { label: 'IsoD', val: fmtAvg3(f3.isod), avg: fmtAvg3(lg.isod), key: 'IsoD', src: 'f3' },
+            { label: '볼넷', val: fmtInt(f3.bb), avg: fmtN(lg.bb, 1), avgPrefix: '1인 평균', key: '볼넷', src: 'f3' },
+            { label: '고의사구', val: fmtInt(f3.ibb), avg: fmtN(lg.ibb, 1), avgPrefix: '1인 평균', key: '고의사구', src: 'f3' },
+            { label: '사구', val: fmtInt(f3.hbp), avg: fmtN(lg.hbp, 1), avgPrefix: '1인 평균', key: '사구', src: 'f3' },
+            { label: '삼진', val: fmtInt(f3.so ?? item.so), avg: fmtN(lg.so, 1), avgPrefix: '1인 평균', key: '삼진', src: 'saber' },
+            { label: 'BB%', val: fmtN(s26?.bb_pct, 1, '%'), avg: fmtN(lg.bb_pct, 1, '%'), key: 'BB%', src: 'saber' },
+            { label: 'K%', val: fmtN(s26?.k_pct, 1, '%'), avg: fmtN(lg.k_pct, 1, '%'), key: 'K%', src: 'saber' },
+            { label: 'BB/K', val: fmtN(f3.bb_k, 2), avg: fmtN(lg.bb_k, 2), key: 'BB/K', src: 'f3' },
+            { label: 'PA/BB', val: fmtN(f3.pa_bb, 2), avg: fmtN(lg.pa_bb, 2), key: 'PA/BB', src: 'f3' },
+            { label: 'PA/K', val: fmtN(f3.pa_k, 2), avg: fmtN(lg.pa_k, 2), key: 'PA/K', src: 'f3' },
+            { label: 'SecA', val: fmtAvg3(f3.seca), avg: fmtAvg3(lg.seca), key: 'SecA', src: 'f3' },
+            { label: 'TTO%', val: fmtN(f3.tto_pct, 1, '%'), avg: fmtN(lg.tto_pct, 1, '%'), key: 'TTO%', src: 'f3' }
+          ],
+          power: [
+            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: fmtN(lg.ab, 1), avgPrefix: '1인 평균', key: '타수', src: 'saber' },
+            { label: '안타', val: fmtInt(f3.h ?? item.h), avg: fmtN(lg.h, 1), avgPrefix: '1인 평균', key: '안타', src: 'saber' },
+            { label: '2루타', val: fmtInt(f3.d2b), avg: fmtN(lg.d2b, 1), avgPrefix: '1인 평균', key: '2루타', src: 'f3' },
+            { label: '3루타', val: fmtInt(f3.d3b), avg: fmtN(lg.d3b, 1), avgPrefix: '1인 평균', key: '3루타', src: 'f3' },
+            { label: '홈런', val: fmtInt(f3.hr ?? item.hr), avg: fmtN(lg.hr, 1), avgPrefix: '1인 평균', key: '홈런', src: 'saber' },
+            { label: '총루타', val: fmtInt(f3.tb), avg: fmtN(lg.tb, 1), avgPrefix: '1인 평균', key: '총루타', src: 'f3' },
+            { label: 'SLG', val: fmtAvg3(s26?.slg ?? f3.slg), avg: fmtAvg3(lg.slg), accent: true, key: 'SLG', src: 'saber' },
+            { label: 'ISO', val: fmtAvg3(s26?.iso ?? f3.isop), avg: fmtAvg3(lg.iso), key: 'ISO', src: 'saber' },
+            { label: 'AB/HR', val: fmtN(f3.ab_hr, 2), avg: fmtN(lg.ab_hr, 2), key: 'AB/HR', src: 'f3' },
+            { label: 'HR/FB%', val: fmtN(s26?.hr_fb_pct, 1, '%'), avg: fmtN(lg.hr_fb_pct, 1, '%'), key: 'HR/FB%', src: 'saber' },
+            { label: 'PS', val: fmtN(f3.ps, 2), avg: fmtN(lg.ps, 2), avgPrefix: '1인 평균', key: 'PS', src: 'f3' }
+          ],
+          speed: [
+            { label: '도루', val: fmtInt(f3.sb), avg: fmtN(lg.sb, 1), avgPrefix: '1인 평균', accent: true, key: '도루', src: 'f3' },
+            { label: '도루실패', val: fmtInt(f3.cs), avg: fmtN(lg.cs, 1), avgPrefix: '1인 평균', key: '도루실패', src: 'f3' },
+            { label: '도루성공률', val: fmtN(f3.sb_pct, 1, '%'), avg: fmtN(lg.sb_pct, 1, '%'), key: '도루성공률', src: 'f3' },
+            { label: '내야안타', val: fmtInt(f3.ifh), avg: fmtN(lg.ifh, 1), avgPrefix: '1인 평균', key: '내야안타', src: 'f3' },
+            { label: '내야안타율', val: fmtN(f3.ifh_pct, 1, '%'), avg: fmtN(lg.ifh_pct, 1, '%'), key: '내야안타율', src: 'f3' },
+            { label: 'PS', val: fmtN(f3.ps, 2), avg: fmtN(lg.ps, 2), avgPrefix: '1인 평균', key: 'PS', src: 'f3' },
+            { label: '3루타', val: fmtInt(f3.d3b), avg: fmtN(lg.d3b, 1), avgPrefix: '1인 평균', key: '3루타', src: 'f3' }
+          ],
+          batted: [
+            { label: 'BABIP', val: fmtAvg3(s26?.babip ?? f3.babip), avg: fmtAvg3(lg.babip), accent: true, key: 'BABIP', src: 'saber' },
+            { label: 'GB%', val: fmtN(s26?.gb_pct, 1, '%'), avg: fmtN(lg.gb_pct, 1, '%'), key: 'GB%', src: 'saber' },
+            { label: 'LD%', val: fmtN(s26?.ld_pct, 1, '%'), avg: fmtN(lg.ld_pct, 1, '%'), key: 'LD%', src: 'saber' },
+            { label: 'FB%', val: fmtN(s26?.fb_pct, 1, '%'), avg: fmtN(lg.fb_pct, 1, '%'), key: 'FB%', src: 'saber' },
+            { label: 'PU%', val: fmtN(s26?.pu_pct, 1, '%'), avg: fmtN(lg.pu_pct, 1, '%'), key: 'PU%', src: 'saber' },
+            { label: 'HR/FB%', val: fmtN(s26?.hr_fb_pct, 1, '%'), avg: fmtN(lg.hr_fb_pct, 1, '%'), key: 'HR/FB%', src: 'saber' },
+            { label: '당겨치기%', val: fmtN(pullP, 1, '%'), avg: fmtN(lg.pull_p, 1, '%'), key: '당겨치기%', src: 'f3' },
+            { label: '중견%', val: fmtN(centP, 1, '%'), avg: fmtN(lg.cent_p, 1, '%'), key: '중견%', src: 'f3' },
+            { label: '밀어치기%', val: fmtN(oppoP, 1, '%'), avg: fmtN(lg.oppo_p, 1, '%'), key: '밀어치기%', src: 'f3' }
+          ],
+          situational: [
+            { label: '경기', val: fmtInt(f3.g), avg: fmtN(lg.g, 1), avgPrefix: '1인 평균', key: '경기', src: 'f3' },
+            { label: '타석', val: fmtInt(paVal), avg: fmtN(lg.pa, 1), avgPrefix: '1인 평균', key: '타석', src: 'saber' },
+            { label: '타수', val: fmtInt(f3.ab ?? item.ab), avg: fmtN(lg.ab, 1), avgPrefix: '1인 평균', key: '타수', src: 'saber' },
+            { label: '득점', val: fmtInt(f3.runs), avg: fmtN(lg.runs, 1), avgPrefix: '1인 평균', key: '득점', src: 'f3' },
+            { label: '타점', val: fmtInt(f3.rbi), avg: fmtN(lg.rbi, 1), avgPrefix: '1인 평균', key: '타점', src: 'f3' },
+            { label: '득점권', val: fmtAvg3(f3.risp), avg: fmtAvg3(lg.risp), accent: true, key: '득점권', src: 'f3' },
+            { label: '희생번트', val: fmtInt(f3.sh), avg: fmtN(lg.sh, 1), avgPrefix: '1인 평균', key: '희생번트', src: 'f3' },
+            { label: '희생플라이', val: fmtInt(f3.sf), avg: fmtN(lg.sf, 1), avgPrefix: '1인 평균', key: '희생플라이', src: 'f3' },
+            { label: '병살타', val: fmtInt(f3.gidp), avg: fmtN(lg.gidp, 1), avgPrefix: '1인 평균', key: '병살타', src: 'f3' },
+            { label: '실책', val: fmtInt(f3.err), avg: fmtN(lg.err, 1), avgPrefix: '1인 평균', key: '실책', src: 'f3' },
+            { label: '포일', val: fmtInt(f3.pb), avg: fmtN(lg.pb, 1), avgPrefix: '1인 평균', key: '포일', src: 'f3' },
+            { label: 'HR승패', val: f3.hr_wl || '-', avg: '-', key: 'HR승패', src: 'f3' }
+          ]
+        };
+
+        if (s26 || item.f3) {
+          renderCards(catMetricsMap[activeCat] || catMetricsMap.summary);
         } else {
-          detailTableWrap.classList.add('hidden');
-          detailEmpty.textContent = '2026 타자 세부 스탯 데이터가 없습니다.';
-          detailEmpty.classList.remove('hidden');
+          basicGrid.innerHTML = '';
+          basicGrid.classList.add('hidden');
+          basicEmpty.textContent = '2026 통합 스탯 데이터가 없는 타자입니다.';
+          basicEmpty.classList.remove('hidden');
         }
       }
-      document.querySelectorAll('#sbDetailTableHead th[data-detail-term]').forEach(th => {
-        th.addEventListener('click', () => {
-          const term = th.dataset.detailTerm;
-          const gKey = th.dataset.detailKey;
-          document.getElementById('sbDetailTermTitle').textContent = term;
-          document.getElementById('sbDetailTermDesc').textContent = SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.';
-          detailExplainBox.classList.remove('hidden');
+
+      // Section 2: Heatmap ONLY
+      if (item.hm26_grid) {
+        hmTitle.textContent = isP
+          ? '2. 히트맵 (Profiler - Detail 구종별)'
+          : '2. 히트맵 (Profiler - Detail 구종군별)';
+        hmLegend.innerHTML = '';
+        hmSingleWrap.classList.add('hidden');
+        hmImg.removeAttribute('src');
+        const batLabels = ['Fastball (패스트볼)', 'Breaking (변화구)', 'Offspeed (오프스피드)'];
+        const renderSec = (title, badgeCls, arr) => {
+          if (!arr || !arr.length) return '';
+          return `<div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${badgeCls}">${title}</span>
+              <span class="text-[11px] text-slate-400">Pitcher's View · 클릭 시 확대</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              ${arr.map((src, i) => `
+                <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-sm hover:shadow-md transition flex flex-col items-center">
+                  ${!isP && batLabels[i] ? `<div class="text-xs font-bold text-slate-700 mb-1">${batLabels[i]}</div>` : ''}
+                  <img src="${src}" alt="히트맵 ${i+1}" class="hm-box-img w-full h-auto rounded cursor-zoom-in" />
+                </div>`).join('')}
+            </div>
+          </div>`;
+        };
+        const rTitle = isP ? '# Right (vs 우타자)' : '# Right (vs 우투수)';
+        const lTitle = isP ? '# Left (vs 좌타자)' : '# Left (vs 좌투수)';
+        hmGrid.innerHTML = renderSec(rTitle, 'bg-slate-900 text-white', item.hm26_grid.right)
+                         + renderSec(lTitle, 'bg-indigo-700 text-white', item.hm26_grid.left);
+        hmGrid.querySelectorAll('.hm-box-img').forEach(img => {
+          img.addEventListener('click', () => {
+            document.getElementById('hmZoomImg').src = img.src;
+            document.getElementById('hmZoomModal').classList.remove('hidden');
+          });
         });
-      });
+        hmGrid.classList.remove('hidden');
+        hmWrap.classList.remove('hidden');
+        hmEmpty.classList.add('hidden');
+      } else if (item.hm26) {
+        hmGrid.innerHTML = '';
+        hmGrid.classList.add('hidden');
+        hmSingleWrap.classList.remove('hidden');
+        const PITCH_NAMES = {
+          FF: '포심 (4-Seam)', SI: '싱커 (Sinker)', FC: '커터 (Cutter)',
+          SL: '슬라이더 (Slider)', ST: '스위퍼 (Sweeper)', SV: '슬러브 (Slurve)',
+          CU: '커브 (Curveball)', KC: '너클커브 (Knuckle Curve)',
+          CH: '체인지업 (Changeup)', FS: '스플리터 (Splitter)', KN: '너클볼 (Knuckleball)'
+        };
+        hmTitle.textContent = '2. 히트맵 (Profiler - Detail · 상단: # Right / 하단: # Left)';
+        if (isP) {
+          const pv = (item.pv26 || []).slice().sort((a, b) => (b.pitches || 0) - (a.pitches || 0));
+          const handBadges = '<span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">상단: # Right (우타)</span><span class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">하단: # Left (좌타)</span>';
+          const pitchBadges = pv.map((r, i) => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900 font-semibold">${i + 1}. ${escapeHtml(PITCH_NAMES[r.type] || r.type)} <span class="text-indigo-500">(${r.pitches ?? '-'}구)</span></span>`).join('');
+          hmLegend.innerHTML = handBadges + pitchBadges;
+        } else {
+          hmLegend.innerHTML = `
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">상단: # Right (우투)</span>
+            <span class="px-2 py-0.5 rounded bg-slate-600 text-white font-bold">하단: # Left (좌투)</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold">1열: Fastball (패스트볼)</span>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-900 font-bold">2열: Breaking (변화구)</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-bold">3열: Offspeed (오프스피드)</span>`;
+        }
+        hmImg.src = item.hm26;
+        hmWrap.classList.remove('hidden');
+        hmEmpty.classList.add('hidden');
+      } else {
+        hmTitle.textContent = '2. 히트맵 (Profiler - Detail)';
+        hmWrap.classList.add('hidden');
+        hmImg.removeAttribute('src');
+        hmLegend.innerHTML = '';
+        hmEmpty.textContent = heatmapsLoaded
+          ? '등록된 히트맵 데이터가 없는 선수입니다.'
+          : '히트맵 데이터를 불러오는 중입니다...';
+        hmEmpty.classList.remove('hidden');
+      }
     }
 
     document.getElementById('saberModePitcherBtn').addEventListener('click', () => { state.saberMode = 'pitcher'; state.saberSort = { col: 'war26', dir: -1 }; renderSaberTab(); });
@@ -2319,6 +2675,7 @@
       state.saberTeam = 'ALL';
       state.saberRole = 'ALL';
       state.saberQuery = '';
+      state.saberBatterCat = 'summary';
       if (state.saberMode === 'pitcher') state.selectedSaberPitcherIdx = null;
       else state.selectedSaberBatterIdx = null;
       state.saberSort = { col: 'war26', dir: -1 };
