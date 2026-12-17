@@ -692,6 +692,7 @@
   <script>
     (async function bootNpbDashboard() {
       let NPB_DATA = { batters: [], pitchers: [] };
+      let heatmapsLoaded = false;
       try {
         const res = await fetch('./npb_data_ko.json?v=20261217p');
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2938,11 +2939,12 @@
               if (pitchers[idx]) pitchers[idx].hm26_grid = v;
             }
           }
-          if (state.activeTab === 'saber') renderSaberDetail();
         } catch (e) {
           console.warn('히트맵 로드 실패:', hmFile, e);
         }
       }
+      heatmapsLoaded = true;
+      if (state.activeTab === 'saber') renderSaberDetail();
     })();
     })();
   </script>
