@@ -568,6 +568,20 @@
             <div id="sbBasicGrid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
             <p id="sbBasicEmpty" class="hidden text-xs text-slate-500 py-1">선수를 선택하면 2026 통합 스탯이 표시됩니다.</p>
 
+            <div id="sbTermExplainBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 text-xs text-slate-800">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span id="sbTermTitle" class="font-extrabold text-indigo-900 text-sm">-</span>
+                    <span id="sbTermValue" class="px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-700 tabular-nums">-</span>
+                    <span id="sbTermSource" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">-</span>
+                  </div>
+                  <p id="sbTermDesc" class="mt-1 leading-relaxed text-slate-700">-</p>
+                </div>
+                <button id="sbTermCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 rounded" aria-label="닫기">✕</button>
+              </div>
+            </div>
+
             <div id="sbPitchDetailWrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="text-xs sm:text-sm font-bold text-slate-800">구종별 Pitch Value (2026)</h4>
@@ -580,19 +594,18 @@
                 </table>
               </div>
               <p id="sbDetailEmpty" class="hidden text-xs text-slate-500 py-1">등록된 2026 구종별 Pitch Value 데이터가 없습니다.</p>
-            </div>
-
-            <div id="sbTermExplainBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 text-xs text-slate-800">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span id="sbTermTitle" class="font-extrabold text-indigo-900 text-sm">-</span>
-                    <span id="sbTermValue" class="px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-700 tabular-nums">-</span>
-                    <span id="sbTermSource" class="hidden px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">-</span>
+              <div id="sbPvTermExplainBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 text-xs text-slate-800">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="sbPvTermTitle" class="font-extrabold text-indigo-900 text-sm">-</span>
+                      <span id="sbPvTermValue" class="hidden px-2 py-0.5 rounded bg-white border border-indigo-200 font-bold text-indigo-700 tabular-nums">-</span>
+                      <span id="sbPvTermSource" class="hidden px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">-</span>
+                    </div>
+                    <p id="sbPvTermDesc" class="mt-1 leading-relaxed text-slate-700">-</p>
                   </div>
-                  <p id="sbTermDesc" class="mt-1 leading-relaxed text-slate-700">-</p>
+                  <button id="sbPvTermCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 rounded" aria-label="닫기">✕</button>
                 </div>
-                <button id="sbTermCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 rounded" aria-label="닫기">✕</button>
               </div>
             </div>
           </div>
@@ -694,7 +707,7 @@
       let NPB_DATA = { batters: [], pitchers: [] };
       let heatmapsLoaded = false;
       try {
-        const res = await fetch('./npb_data_ko.json?v=20261217p');
+        const res = await fetch('./npb_data_ko.json?v=20261217p4');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         NPB_DATA = await res.json();
       } catch (err) {
@@ -1923,15 +1936,15 @@
       '피장타율': '[f3] 상대 타자의 장타율입니다.',
       '피BABIP': '[f3] 홈런을 제외한 인플레이 피타구의 안타 비율입니다.',
       // f3 추가 지표 — 투수 선발/구원/타구
-      'QS率': '[f3] 퀄리티 스타트율(선발 등판 중 6이닝 이상 3자책 이하 비율)입니다.',
-      'HQS率': '[f3] 하이 퀄리티 스타트율(선발 등판 중 7이닝 이상 2자책 이하 비율)입니다.',
-      'SQS率': '[f3] 슈퍼 퀄리티 스타트율(f3 기준)입니다.',
-      '원호율': '[f3] 선발 등판 시 9이닝당 받은 평균 득점 지원(Run Support)입니다.',
-      '원호이닝': '[f3] 득점 지원 산출 기준이 된 누적 투구이닝입니다.',
-      '원호점': '[f3] 등판 중 타선으로부터 지원받은 누적 득점입니다.',
-      'IPR': '[f3] 1실점당 평균 투구이닝(IP ÷ 실점)입니다. 높을수록 실점이 적습니다.',
+      'QS율': '[f3] 퀄리티 스타트율(선발 등판 중 6이닝 이상 3자책 이하 비율)입니다.',
+      'HQS율': '[f3] 하이 퀄리티 스타트율(선발 등판 중 7이닝 이상 2자책 이하 비율)입니다.',
+      'SQS율': '[f3] 슈퍼 퀄리티 스타트율(f3 기준)입니다.',
+      'RS/9': '[f3] 선발 등판 시 9이닝당 받은 평균 득점 지원(Run Support)입니다.',
+      '지원기준이닝': '[f3] RS/9(9이닝당)을 계산할 때 기준이 된 누적 투구이닝입니다.',
+      '총득점지원': '[f3] 등판 중 타선으로부터 지원받은 누적 득점입니다.',
+      'IPR': '[f3] 1실점당 평균 투구이닝(구원이닝 ÷ 구원실점)입니다. 높을수록 실점이 적습니다.',
       'NHB': '[f3] 노히트/무안타 등판(또는 f3 기준 피안타·볼넷 억제 등판) 횟수입니다.',
-      'NHB%': '[f3] 등판 경기 중 NHB 비율(%)입니다.',
+      'NHB%': '[f3] NHB ÷ 구원 등판 × 100(%)입니다.',
       '실점시이닝': '[f3] 실점을 허용한 경기에서의 누적 투구이닝입니다.',
       '구원이닝': '[f3] 구원 등판 시 던진 누적 투구이닝입니다.',
       '구원실점': '[f3] 구원 등판 시 허용한 누적 실점입니다.',
@@ -2125,7 +2138,9 @@
       const totR = sum(p => p.f3?.r);
       const totRsIP = sum(p => p.f3?.rs_ip);
       const totRsR = sum(p => p.f3?.rs_r);
-      const totG = sum(p => p.f3?.g);
+      const totGR = sum(p => p.f3?.gr);
+      const totGrIP = sum(p => p.f3?.gr_ip_num);
+      const totGrR = sum(p => p.f3?.gr_r);
       const totNHB = sum(p => p.f3?.nhb);
       _pitcherLgAvgCache = {
         era: totIP > 0 ? (totER * 9) / totIP : null,
@@ -2135,9 +2150,9 @@
         bb9: totIP > 0 ? (totBB * 9) / totIP : null,
         hr9: totIP > 0 ? (totHRA * 9) / totIP : null,
         k_bb: totBB > 0 ? totSO / totBB : null,
-        ipr: totR > 0 ? totIP / totR : null,
+        ipr: totGrR > 0 ? totGrIP / totGrR : null,
         rs: totRsIP > 0 ? (totRsR * 9) / totRsIP : null,
-        nhb_pct: totG > 0 ? (totNHB / totG) * 100 : null,
+        nhb_pct: totGR > 0 ? (totNHB / totGR) * 100 : null,
         fip_f3: wMean(p => p.f3?.fip, p => p.f3?.ip_num),
         lob_pct: wMean(p => p.f3?.lob_pct, p => p.f3?.ip_num),
         baa: wMean(p => p.f3?.baa, p => p.f3?.tbf),
@@ -2341,6 +2356,7 @@
       const basicGrid = document.getElementById('sbBasicGrid');
       const basicEmpty = document.getElementById('sbBasicEmpty');
       const termBox = document.getElementById('sbTermExplainBox');
+      const pvTermBox = document.getElementById('sbPvTermExplainBox');
       const hmTitle = document.getElementById('sbHeatmapTitle');
       const hmEmpty = document.getElementById('sbHeatmapEmpty');
       const hmWrap = document.getElementById('sbHeatmapWrap');
@@ -2350,6 +2366,7 @@
       const hmSingleWrap = document.getElementById('sbHeatmapSingleWrap');
 
       termBox.classList.add('hidden');
+      pvTermBox.classList.add('hidden');
 
       const item = isP
         ? (state.selectedSaberPitcherIdx !== null ? pitchers[state.selectedSaberPitcherIdx] : null)
@@ -2412,34 +2429,34 @@
       };
       const fmtInt = (v) => (v != null && Number.isFinite(v)) ? String(Math.round(v)) : '-';
 
-      const showTermExplain = (term, avgText, descText, srcLabel) => {
-        document.getElementById('sbTermTitle').textContent = term;
-        const valEl = document.getElementById('sbTermValue');
+      const showTermExplain = (term, avgText, descText, srcLabel, target = 'basic') => {
+        const isPv = target === 'pv';
+        const box = isPv ? pvTermBox : termBox;
+        const pfx = isPv ? 'sbPvTerm' : 'sbTerm';
+        document.getElementById(pfx + 'Title').textContent = term;
+        const valEl = document.getElementById(pfx + 'Value');
         if (avgText) {
           valEl.textContent = avgText;
           valEl.classList.remove('hidden');
         } else {
           valEl.classList.add('hidden');
         }
-        const srcEl = document.getElementById('sbTermSource');
+        const srcEl = document.getElementById(pfx + 'Source');
         if (srcLabel) {
           srcEl.textContent = srcLabel;
           srcEl.classList.remove('hidden');
         } else {
           srcEl.classList.add('hidden');
         }
-        document.getElementById('sbTermDesc').textContent = descText || '해당 지표에 대한 설명이 없습니다.';
-        termBox.classList.remove('hidden');
+        document.getElementById(pfx + 'Desc').textContent = descText || '해당 지표에 대한 설명이 없습니다.';
+        box.classList.remove('hidden');
       };
 
       const renderCards = (metrics) => {
         basicGrid.innerHTML = metrics.map(m => {
-          const isF3 = m.src === 'f3';
-          const cardCls = isF3
-            ? 'bg-emerald-50/35 border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50/70'
-            : 'bg-slate-50 border-slate-200/80 hover:border-indigo-400 hover:bg-indigo-50/40';
-          const valCls = m.accent ? 'text-indigo-700' : (isF3 ? 'text-emerald-900' : 'text-slate-900');
-          const qCls = isF3 ? 'text-emerald-500' : 'text-indigo-400';
+          const cardCls = 'bg-slate-50 border-slate-200/80 hover:border-indigo-400 hover:bg-indigo-50/40';
+          const valCls = m.accent ? 'text-indigo-700' : 'text-slate-900';
+          const qCls = 'text-indigo-400';
           const avgLine = m.avg && m.avg !== '-' ? `<div class="text-[9px] text-slate-400 tabular-nums mt-0.5 truncate">${escapeHtml(m.avgPrefix || '평균')} ${escapeHtml(String(m.avg))}</div>` : `<div class="text-[9px] text-transparent mt-0.5">-</div>`;
           return `<button type="button" data-term="${escapeHtml(m.label)}" data-key="${escapeHtml(m.key)}" data-avg="${escapeHtml(String(m.avg || '-'))}" data-avg-prefix="${escapeHtml(m.avgPrefix || '리그 평균')}" data-src="${escapeHtml(m.src || '')}" class="text-left rounded-xl border ${cardCls} px-2.5 py-2 transition cursor-pointer">
             <div class="flex items-center justify-between gap-1 text-[10px] font-semibold text-slate-500 leading-tight">
@@ -2575,12 +2592,12 @@
             { label: 'DER', val: fmtAvg3(s26?.der), avg: fmtAvg3(lgP.der), key: 'DER', src: 'saber' }
           ],
           role_bb: [
-            { label: 'QS率', val: fmtN(f3.qs_pct, 1, '%'), avg: fmtN(lgP.qs_pct, 1, '%'), key: 'QS率', src: 'f3' },
-            { label: 'HQS率', val: fmtN(f3.hqs_pct, 1, '%'), avg: fmtN(lgP.hqs_pct, 1, '%'), key: 'HQS率', src: 'f3' },
-            { label: 'SQS率', val: fmtN(f3.sqs_pct, 1, '%'), avg: fmtN(lgP.sqs_pct, 1, '%'), key: 'SQS率', src: 'f3' },
-            { label: '원호율', val: fmtN(f3.rs, 2), avg: fmtN(lgP.rs, 2), key: '원호율', src: 'f3' },
-            { label: '원호이닝', val: fmtN(f3.rs_ip, 0), avg: '-', key: '원호이닝', src: 'f3' },
-            { label: '원호점', val: fmtInt(f3.rs_r), avg: '-', key: '원호점', src: 'f3' },
+            { label: 'QS율', val: fmtN(f3.qs_pct, 1, '%'), avg: fmtN(lgP.qs_pct, 1, '%'), key: 'QS율', src: 'f3' },
+            { label: 'HQS율', val: fmtN(f3.hqs_pct, 1, '%'), avg: fmtN(lgP.hqs_pct, 1, '%'), key: 'HQS율', src: 'f3' },
+            { label: 'SQS율', val: fmtN(f3.sqs_pct, 1, '%'), avg: fmtN(lgP.sqs_pct, 1, '%'), key: 'SQS율', src: 'f3' },
+            { label: 'RS/9', val: fmtN(f3.rs, 2), avg: fmtN(lgP.rs, 2), key: 'RS/9', src: 'f3' },
+            { label: '지원기준이닝', val: fmtN(f3.rs_ip, 0), avg: '-', key: '지원기준이닝', src: 'f3' },
+            { label: '총득점지원', val: fmtInt(f3.rs_r), avg: '-', key: '총득점지원', src: 'f3' },
             { label: 'IPR', val: fmtN(f3.ipr, 2), avg: fmtN(lgP.ipr, 2), key: 'IPR', src: 'f3' },
             { label: 'NHB', val: fmtInt(f3.nhb), avg: '-', key: 'NHB', src: 'f3' },
             { label: 'NHB%', val: fmtN(f3.nhb_pct, 1, '%'), avg: fmtN(lgP.nhb_pct, 1, '%'), key: 'NHB%', src: 'f3' },
@@ -2649,7 +2666,7 @@
             th.addEventListener('click', () => {
               const term = th.dataset.detailTerm;
               const gKey = th.dataset.detailKey;
-              showTermExplain(term, '', SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.', 'NPB BASEMENT');
+              showTermExplain(term, '', SABER_GLOSSARY[gKey] || SABER_GLOSSARY[term] || '해당 지표에 대한 설명이 없습니다.', 'NPB BASEMENT', 'pv');
             });
           });
         } else {
@@ -2906,6 +2923,7 @@
       renderSaberTab();
     });
     document.getElementById('sbTermCloseBtn').addEventListener('click', () => document.getElementById('sbTermExplainBox').classList.add('hidden'));
+    document.getElementById('sbPvTermCloseBtn').addEventListener('click', () => document.getElementById('sbPvTermExplainBox').classList.add('hidden'));
     document.getElementById('sbGlossaryToggleBtn').addEventListener('click', () => document.getElementById('sbGlossaryPanel').classList.toggle('hidden'));
     document.getElementById('sbGlossaryCloseBtn').addEventListener('click', () => document.getElementById('sbGlossaryPanel').classList.add('hidden'));
     document.getElementById('sbHeatmapImg').addEventListener('click', () => {
